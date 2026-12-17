@@ -63,16 +63,16 @@
     <!-- Visuals -->
     <div class="grid md:grid-cols-2 gap-4" style="margin-bottom: 3rem;">
       <div class="card flex justify-center items-center" style="min-height: 200px; padding: 0; overflow: hidden; border: 2px solid var(--border-strong);">
-        <img src="../../img/regokemon-1.jpeg" alt="REGOKEMON Screenshot 1" style="width: 100%; height: 100%; object-fit: cover;" />
+        <img src="../../img/regokemon-1.jpeg" alt="REGOKEMON Catalog and Marketplace view showing verified TCG cards with live USD and IDR pricing filters" style="width: 100%; height: 100%; object-fit: cover;" />
       </div>
       <div class="card flex justify-center items-center" style="min-height: 200px; padding: 0; overflow: hidden; border: 2px solid var(--border-strong);">
-        <img src="../../img/regokemon-2.jpeg" alt="REGOKEMON Screenshot 2" style="width: 100%; height: 100%; object-fit: cover;" />
+        <img src="../../img/regokemon-2.jpeg" alt="REGOKEMON Market Analytic Dashboard showing 20,617 verified cards, trending insights, and feature correlation" style="width: 100%; height: 100%; object-fit: cover;" />
       </div>
       <div class="card flex justify-center items-center" style="min-height: 200px; padding: 0; overflow: hidden; border: 2px solid var(--border-strong);">
-        <img src="../../img/regokemon-3.jpeg" alt="REGOKEMON Screenshot 3" style="width: 100%; height: 100%; object-fit: cover;" />
+        <img src="../../img/regokemon-3.jpeg" alt="REGOKEMON Live Webcam Scanner HUD displaying real-time CLIP identification and Top-K matches" style="width: 100%; height: 100%; object-fit: cover;" />
       </div>
       <div class="card flex justify-center items-center" style="min-height: 200px; padding: 0; overflow: hidden; border: 2px solid var(--border-strong);">
-        <img src="../../img/regokemon-4.jpeg" alt="REGOKEMON Screenshot 4" style="width: 100%; height: 100%; object-fit: cover;" />
+        <img src="../../img/regokemon-4.jpeg" alt="REGOKEMON Valuation Result view with Trading Signal, Condition Score, Mispricing Gap, and 7-day Chronos Forecast" style="width: 100%; height: 100%; object-fit: cover;" />
       </div>
     </div>
 
@@ -82,7 +82,7 @@
       <!-- Left Sidebar (Metadata & Links) -->
       <div class="card gap-4" style="align-self: start;">
         <h3 class="font-bold">Role</h3>
-        <p class="text-secondary font-mono">Computer Vision, Time-Series Forecasting & Data Pipeline Engineer | Team Project</p>
+        <p class="text-secondary font-mono">Computer Vision | Model 1, Time-Series Forecasting | Model 3, Data Pipeline &amp; Backend/Docker Engineer</p>
         
         <h3 class="font-bold mt-6">Tech Stack</h3>
         <div class="flex flex-wrap gap-2 mt-2">
@@ -92,15 +92,21 @@
           <span class="badge">Amazon Chronos-Bolt</span>
           <span class="badge">PyTorch | CUDA</span>
           <span class="badge">FastAPI</span>
-          <span class="badge">React 19</span>
+          <span class="badge">Docker Compose</span>
+          <span class="badge">Docker Hub</span>
+          <span class="badge">GitHub Actions CI</span>
           <span class="badge">OpenCV | ORB</span>
           <span class="badge">Supabase</span>
-          <span class="badge">GitHub Actions</span>
+          <span class="badge">React 19</span>
         </div>
 
         <h3 class="font-bold mt-6">Links</h3>
         <div class="flex flex-col gap-2 mt-2">
+          <a href="https://regokemon.vercel.app" target="_blank" class="btn btn-primary text-center">Live Web App</a>
+          <a href="https://youtu.be/RTqluAPWfuc" target="_blank" class="btn btn-outline text-center">Demo Video</a>
           <a href="https://github.com/Bejochan/pokemon-card-value-analytic-tool" target="_blank" class="btn btn-outline text-center">Source Code</a>
+          <a href="https://hub.docker.com/r/bejochan/regokemon-backend" target="_blank" class="btn btn-outline text-center">Docker Hub | Backend</a>
+          <a href="https://hub.docker.com/r/bejochan/regokemon-frontend" target="_blank" class="btn btn-outline text-center">Docker Hub | Frontend</a>
         </div>
       </div>
 
@@ -108,33 +114,33 @@
       <div class="md:col-span-2">
         <div class="card gap-6">
           <h2 class="font-display" style="font-size: 2rem;">The Engineering Challenge & Objective</h2>
-          <p class="text-secondary" style="line-height: 1.8;">Secondary collectible marketplaces require instant and highly accurate visual identification across arbitrary camera angles, variable lighting, and physical card degradation. Standard image classifiers fail when dealing with thousands of subtle holographic variations, while direct pairwise pixel comparison introduces prohibitive latency for real-time user experiences. The engineering objective was to construct a high-throughput retrieval pipeline capable of indexing 20,617 card variations with sub-20ms GPU latency, recovering degraded input imagery, and generating probabilistic multi-step time-series price forecasts.</p>
+          <p class="text-secondary" style="line-height: 1.8;">Secondary collectible marketplaces require instant and highly accurate visual identification across arbitrary camera angles, variable lighting, and surface glare, alongside reproducible cloud deployment. Standard classifiers break across thousands of subtle holographic variants, while direct pixel comparisons are too slow for interactive workflows. The engineering objective was to build a containerized, security-hardened retrieval pipeline indexing 20,617 card variations with sub-20ms GPU component latency, adaptive degradation recovery, and probabilistic multi-step time-series price forecasting.</p>
           
           <h2 class="font-display mt-8" style="font-size: 2rem;">Architecture & Data Flow</h2>
           <ol class="text-secondary" style="padding-left: 1.5rem; line-height: 1.8; display: flex; flex-direction: column; gap: 0.5rem;">
-            <li><strong>Client Compression & Camera HUD:</strong> Canvas 1280px compresses smartphone uploads by 97% (150-300 KB). Live Scanner HUD executes multithreaded asynchronous workers with 7-frame consensus smoothing at 30+ FPS.</li>
-            <li><strong>Adaptive Degradation Preprocessing:</strong> Neutralizes degraded real-world photos via Gamma LUT (gamma 0.75 for low-light, 1.6 for overexposure), directional 5x5 deblurring filter, inner artwork contour rejection, and 4-way auto-orientation (0°, 90°, 180°, 270°).</li>
-            <li><strong>Dense Vector Search (CLIP + FAISS):</strong> Extracts 512-dimensional embeddings using OpenAI CLIP (ViT-B/32) and executes FAISS <code>IndexFlatIP</code> cosine similarity across 20,617 cards in &lt; 1 ms (~18 ms GPU latency on RTX 2050).</li>
-            <li><strong>In-Memory Top-8 ORB Re-Ranking:</strong> Evaluates Top-8 candidates with in-memory descriptor caching (up to 250 items), saving &gt;1,000 ms disk I/O while achieving 93.8% real-world accuracy, calibrated with Sigmoid margin scaling (tau = 0.03).</li>
-            <li><strong>Model 3 Probabilistic Forecasting:</strong> Amazon Chronos-Bolt Mini foundation model generates 7-day multi-step quantile price curves (P10, P50, P90) in 25-35 ms GPU latency, formulating prescriptive BUY, HOLD, or SELL trading signals.</li>
-            <li><strong>Automated Ingestion & RAM Pricing:</strong> A daily GitHub Actions cron updates Supabase PostgreSQL pricing, while zero-latency in-memory lookups (0.00 ms) in RAM serve requests instantaneously.</li>
+            <li><strong>Dual-Input Ingestion &amp; Web Live HUD:</strong> Static photo uploads scale up to 2048 px (JPEG 0.94), while the Live Scanner HUD captures 448x625 px (JPEG 0.85) frames every 400 ms with Laplacian sharpness (&ge; 14), &ge; 48% confidence gating, and a 3-frame consensus ring buffer (alongside an asynchronous 30+ FPS desktop HUD).</li>
+            <li><strong>Adaptive Degradation Preprocessing:</strong> Neutralizes degraded real-world captures via Gamma LUT (gamma 0.75 for low-light, 1.6 for overexposure), directional 5x5 deblurring, inner artwork contour rejection, and 4-way smart auto-orientation (0&deg;, 90&deg;, 180&deg;, 270&deg;).</li>
+            <li><strong>Dense Vector Search (CLIP + FAISS):</strong> Extracts 512-dimensional L2-normalized vectors using OpenAI CLIP (ViT-B/32) and executes FAISS <code>IndexFlatIP</code> cosine similarity across 20,617 cards (~40.3 MB index) with ~18 ms GPU component latency (300.8 ms GPU / 469.1 ms Docker CPU end-to-end <code>POST /identify</code>).</li>
+            <li><strong>Fast ORB Re-Ranking &amp; Calibration:</strong> Evaluates Top-8 candidates (<code>Score_CLIP + 0.40 * Score_ORB</code> + tiered rewards) and calibrates confidence via Sigmoid distinct-margin scaling (tau = 0.03), achieving 88.2% Top-1 / 100.0% Top-5 on 17 validation samples (100% on Standard &amp; Reprint optical CPU tests).</li>
+            <li><strong>Model 3 Probabilistic Forecasting:</strong> Amazon Chronos-Bolt Mini (~21.24M params, T5 4-Encoder/4-Decoder, InstanceNorm + Patch 16) outputs 7-day quantile curves (P10, P50, P90) in 17-59 ms pure neural inference (237.6 ms Docker / 658.2 ms GPU API) with Dynamic AI Confidence (55.0%-98.5%) and BUY/HOLD/SELL signals.</li>
+            <li><strong>Production Containers, CI &amp; Supabase Sync:</strong> Automated GitHub Actions cron syncs 19,686 priced cards (95.48%) into 4 Supabase PostgreSQL tables, while GitHub Actions CI, security hardening tests, and multi-service Docker Hub containers guarantee reproducible deployment.</li>
           </ol>
 
           <h2 class="font-display mt-8" style="font-size: 2rem;">Key Technical Contributions</h2>
           <ul class="text-secondary" style="padding-left: 1.5rem; line-height: 1.8; display: flex; flex-direction: column; gap: 0.5rem; list-style-type: square;">
-            <li><strong>Sub-20ms Vector Retrieval & 30+ FPS Live HUD:</strong> Indexed 20,617 card representations via OpenAI CLIP (ViT-B/32) and FAISS <code>IndexFlatIP</code>, transitioning inference to local CUDA GPU acceleration (~18 ms on RTX 2050, ~83 ms on CPU) with multithreaded worker decoupling.</li>
-            <li><strong>Adaptive Preprocessing & In-Memory ORB Caching:</strong> Built gamma LUTs and directional deblurring filters that recover degraded real-world captures, paired with Top-8 hybrid ORB caching achieving 93.8% empirical accuracy without continuous disk I/O.</li>
-            <li><strong>Industrial Time-Series Forecasting (Chronos-Bolt):</strong> Integrated Amazon Chronos-Bolt Mini for zero-shot 7-day probabilistic price ribbon projections (P10/P50/P90) in 25-35 ms GPU latency, delivering prescriptive trading tunnels.</li>
-            <li><strong>Full-Stack Production System:</strong> Architected FastAPI v3.1.0 backend with 14 REST endpoints, client-side 1280px canvas compression, zero-latency in-memory pricing lookup (0.00 ms), and unattended GitHub Actions cron workflows.</li>
+            <li><strong>Vector Retrieval &amp; Optical Robustness (Model 1):</strong> Indexed 20,617 cards via OpenAI CLIP (ViT-B/32), FAISS <code>IndexFlatIP</code>, adaptive preprocessing, 4-way orientation, and Fast ORB re-ranking, achieving 88.2% Top-1 / 100.0% Top-5 accuracy (82.4% / 88.2% live consensus) and 100% Standard/Reprint optical accuracy.</li>
+            <li><strong>Time-Series Foundation Forecasting (Model 3):</strong> Integrated Amazon Chronos-Bolt Mini with daily calendar forward-fill resampling and graceful fallback (&plusmn;10% bands or HOLD signal), delivering 17-59 ms neural inference for 7-day quantile market projections.</li>
+            <li><strong>FastAPI Security Hardening &amp; GitHub Actions CI:</strong> Authored 14 REST endpoints (v3.1.0) verified by automated CI (<code>backend_ci.yml</code>), strict CORS whitelisting, 15 MB payload enforcement (HTTP 413), and dual rate limits (60 req/min heavy AI vs 300 req/min camera identify, HTTP 429).</li>
+            <li><strong>Multi-Service Docker Compose &amp; Docker Hub Publishing:</strong> Built multi-service orchestration with dependency healthchecks, multi-stage Node 22 / Nginx Alpine frontend packaging, pre-cached offline HuggingFace weights (<code>HF_HUB_OFFLINE=1</code>), and interactive 3D card inspection (<code>HoloCard3D</code>, 63:88 aspect, spring lerp, 360-deg flip).</li>
           </ul>
 
           <h2 class="font-display mt-8" style="font-size: 2rem;">Measurable Metrics</h2>
           <ul class="text-secondary" style="padding-left: 1.5rem; line-height: 1.8; display: flex; flex-direction: column; gap: 0.5rem; list-style-type: square;">
-            <li><strong>Vector Retrieval Latency:</strong> ~18 ms (GPU RTX 2050) / ~83 ms (CPU)</li>
-            <li><strong>Identification Accuracy (Real-World):</strong> 93.8% (15/16 Cards Verified)</li>
-            <li><strong>Time-Series Forecasting Latency:</strong> 25 - 35 ms (GPU) / ~180 ms (CPU)</li>
-            <li><strong>Catalog Indexing Scale & Pricing:</strong> 20,617 Cards (0.00 ms In-Memory RAM Lookup)</li>
-            <li><strong>Market Data Synchronization:</strong> Automated Daily Cron (GitHub Actions &amp; Supabase)</li>
+            <li><strong>Retrieval &amp; Identify Latency:</strong> ~18 ms CLIP Comp. / 300.8 ms Full API (RTX 2050 GPU) | 83.5 ms Comp. / 469.1 ms Docker (CPU)</li>
+            <li><strong>Validation Accuracy (N=17 Samples):</strong> 88.2% Top-1 / 100.0% Top-5 Standard Mode | 100% Standard &amp; Reprint Optical CPU</li>
+            <li><strong>Chronos-Bolt Inference Latency:</strong> 17 - 59 ms Pure Neural (Post-Warmup) | 237.6 ms Docker / 658.2 ms GPU Full API</li>
+            <li><strong>Catalog Scale &amp; Active Pricing:</strong> 20,617 Indexed Cards (172 Sets) | 19,686 Cards (95.48%) Active Pricing &amp; 53 Broken Links Purged</li>
+            <li><strong>Containers &amp; CI Security:</strong> Multi-Service Compose + Multi-Stage Nginx on Docker Hub | CI Verified (CORS, HTTP 413, HTTP 429)</li>
           </ul>
         </div>
       </div>
