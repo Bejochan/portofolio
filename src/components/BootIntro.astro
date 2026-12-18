@@ -1,0 +1,15 @@
+<div id="boot-stripe" class="boot-stripe" aria-hidden="true" transition:persist="boot"></div>
+<script is:inline>
+  (function () {
+    var stripe = document.getElementById('boot-stripe');
+    if (!stripe) return;
+    if (sessionStorage.getItem('booted')) {
+      stripe.classList.add('done');
+      return;
+    }
+    sessionStorage.setItem('booted', 'true');
+    window.setTimeout(function () {
+      stripe.classList.add('done');
+    }, 440);
+  })();
+</script>

@@ -1,0 +1,66 @@
+---
+import { SITE } from '../data/site';
+import Icon from './Icon.astro';
+---
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div class="stack-sm">
+        <div>
+          <h2 class="font-display" style="font-size: 1.25rem; margin-bottom: 0.35rem;">
+            {SITE.name} | {SITE.roleTitle}
+          </h2>
+          <p class="font-mono text-secondary" style="font-size: 0.82rem;">
+            {SITE.availability}
+          </p>
+        </div>
+        <div class="cluster">
+          <button
+            type="button"
+            class="btn btn-outline btn-sm"
+            data-copy-email={SITE.email}
+            aria-label="Copy email address adnanoktar.ds@gmail.com"
+          >
+            <Icon name="copy" size={15} />
+            <span data-copy-label>Copy Email</span>
+          </button>
+          <a href="/cv/" class="btn btn-primary btn-sm">
+            <Icon name="document" size={15} />
+            <span>View &amp; Download CV</span>
+          </a>
+        </div>
+        <p class="font-mono text-tertiary" data-copy-live aria-live="polite" style="font-size: 0.75rem;">
+          {SITE.email} | {SITE.location}
+        </p>
+      </div>
+
+      <div class="stack-sm">
+        <p class="font-mono text-tertiary" style="font-size: 0.78rem; text-transform: uppercase;">
+          Direct Endpoints
+        </p>
+        <div class="cluster">
+          <a href="/project/" class="btn btn-outline btn-sm">Projects</a>
+          <a href="/profile/" class="btn btn-outline btn-sm">Profile</a>
+          <a href={SITE.linkedin} target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">
+            <Icon name="linkedin" size={15} />
+            <span>LinkedIn</span>
+          </a>
+          <a href={SITE.github} target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">
+            <Icon name="github" size={15} />
+            <span>GitHub</span>
+          </a>
+          <button type="button" class="btn btn-outline btn-sm" data-open-command>
+            <Icon name="search" size={15} />
+            <span>Quick Jump</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <span>D4 Applied Data Science | Politeknik Elektronika Negeri Surabaya | PENS</span>
+      <span>&copy; 2026 {SITE.name}. Static Astro Architecture.</span>
+    </div>
+  </div>
+</footer>

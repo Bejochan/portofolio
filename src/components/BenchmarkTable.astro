@@ -1,0 +1,32 @@
+---
+import type { BenchmarkRow } from '../data/projects';
+
+interface Props {
+  rows: BenchmarkRow[];
+}
+
+const { rows } = Astro.props;
+---
+
+<div class="bench-wrap">
+  <table class="bench-table">
+    <thead>
+      <tr>
+        <th scope="col">Evaluation Parameter</th>
+        <th scope="col">Measured Benchmark</th>
+        <th scope="col">Engineering Methodology</th>
+      </tr>
+    </thead>
+    <tbody>
+      {
+        rows.map((row) => (
+          <tr>
+            <td data-label="Evaluation Parameter"><strong>{row.parameter}</strong></td>
+            <td data-label="Measured Benchmark" class="bench-metric">{row.benchmark}</td>
+            <td data-label="Engineering Methodology" class="text-secondary">{row.methodology}</td>
+          </tr>
+        ))
+      }
+    </tbody>
+  </table>
+</div>

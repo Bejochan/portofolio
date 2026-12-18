@@ -1,0 +1,571 @@
+---
+import { ClientRouter } from 'astro:transitions';
+
+import '@fontsource/archivo/latin-400.css';
+import '@fontsource/archivo/latin-700.css';
+import '@fontsource/public-sans/latin-400.css';
+import '@fontsource/public-sans/latin-600.css';
+import '@fontsource/public-sans/latin-700.css';
+import '@fontsource/azeret-mono/latin-400.css';
+import '@fontsource/azeret-mono/latin-500.css';
+import '@fontsource/azeret-mono/latin-700.css';
+
+import '../styles/tokens.css';
+import '../styles/base.css';
+import '../styles/layout.css';
+import '../styles/components.css';
+import '../styles/animations.css';
+
+import Navbar from '../components/Navbar.astro';
+import Footer from '../components/Footer.astro';
+import CommandMenu from '../components/CommandMenu.astro';
+import Lightbox from '../components/Lightbox.astro';
+import BootIntro from '../components/BootIntro.astro';
+import { SITE } from '../data/site';
+
+interface Props {
+  title: string;
+  description?: string;
+  activeSection?: 'home' | 'profile' | 'projects' | 'persona';
+}
+
+const {
+  title,
+  description = 'Portfolio of Adnan Oktar, Applied AI & Data Systems Engineer at PENS. Production systems in multimodal computer vision, cascading LLM failover, time-series forecasting, and SQL data pipelines.',
+  activeSection,
+} = Astro.props;
+
+const canonicalUrl = new URL(Astro.url.pathname, SITE.url).toString();
+---
+
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonicalUrl} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:type" content="website" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+
+    <script is:inline>
+      (function () {
+        function applySavedTheme() {
+          var saved = null;
+          try {
+            saved = localStorage.getItem('theme_mode');
+          } catch (e) {}
+          var theme = saved === 'light' ? 'light' : 'dark';
+          document.documentElement.setAttribute('data-theme', theme);
+        }
+        applySavedTheme();
+        if (!window.__aoThemeSwapBound) {
+          window.__aoThemeSwapBound = true;
+          document.addEventListener('astro:after-swap', applySavedTheme);
+        }
+      })();
+    </script>
+
+    <ClientRouter />
+  </head>
+  <body>
+    <a href="#main-content" class="skip-link">Skip to main content</a>
+    <BootIntro />
+    <Navbar activeSection={activeSection} />
+
+    <main id="main-content" tabindex="-1">
+      <slot />
+    </main>
+
+    <Footer />
+    <CommandMenu />
+    <Lightbox />
+    <div id="custom-cursor" class="custom-cursor" aria-hidden="true" transition:persist="cursor"></div>
+
+    <script>
+      import { navigate } from 'astro:transitions/client';
+
+      let pageAbortController: AbortController | null = null;
+      let heroTimers: number[] = [];
+
+      function clearHeroTimers() {
+        heroTimers.forEach((id) => window.clearTimeout(id));
+        heroTimers = [];
+        document.body.classList.remove('intro-active');
+      }
+
+      function toggleTheme() {
+        const current = document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
+        const next = current === 'light' ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-theme', next);
+        try {
+          localStorage.setItem('theme_mode', next);
+        } catch {
+          /* Ignore restricted storage */
+        }
+        return next;
+      }
+
+      function initCursorOnce() {
+        if ((window as unknown as { __aoCursorReady?: boolean }).__aoCursorReady) return;
+        (window as unknown as { __aoCursorReady?: boolean }).__aoCursorReady = true;
+
+        const cursor = document.getElementById('custom-cursor');
+        const prefersFine = window.matchMedia('(pointer: fine) and (hover: hover)').matches;
+        const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (!cursor || !prefersFine || reduced) return;
+
+        let targetX = -100;
+        let targetY = -100;
+        let rafPending = false;
+        let hasMoved = false;
+
+        const flush = () => {
+          rafPending = false;
+          cursor.style.transform = `translate3d(${targetX}px, ${targetY}px, 0) translate(-50%, -50%)`;
+        };
+
+        window.addEventListener(
+          'pointermove',
+          (e: PointerEvent) => {
+            if (e.pointerType !== 'mouse') return;
+            targetX = e.clientX;
+            targetY = e.clientY;
+            if (!hasMoved) {
+              hasMoved = true;
+              cursor.classList.add('active');
+            }
+            if (!rafPending) {
+              rafPending = true;
+              window.requestAnimationFrame(flush);
+            }
+          },
+          { passive: true },
+        );
+
+        document.addEventListener('pointerover', (e) => {
+          const el = e.target as HTMLElement | null;
+          if (!el) return;
+          if (el.closest('a, button, [role="button"], input, .card')) {
+            cursor.classList.add('hover');
+          } else {
+            cursor.classList.remove('hover');
+          }
+        });
+
+        document.addEventListener('mouseleave', () => {
+          cursor.classList.remove('active');
+          hasMoved = false;
+        });
+      }
+
+      function setupPage() {
+        if (pageAbortController) pageAbortController.abort();
+        clearHeroTimers();
+
+        pageAbortController = new AbortController();
+        const { signal } = pageAbortController;
+
+        initCursorOnce();
+
+        // Theme toggle
+        const themeBtn = document.getElementById('theme-toggle');
+        themeBtn?.addEventListener(
+          'click',
+          () => {
+            toggleTheme();
+          },
+          { signal },
+        );
+
+        // Mobile Drawer Navigation
+        const hamburger = document.getElementById('hamburger-btn');
+        const mainNav = document.getElementById('main-nav');
+        if (hamburger && mainNav) {
+          const closeNav = () => {
+            mainNav.classList.remove('mobile-active');
+            hamburger.setAttribute('aria-expanded', 'false');
+          };
+
+          hamburger.addEventListener(
+            'click',
+            (e) => {
+              e.stopPropagation();
+              const isOpen = mainNav.classList.toggle('mobile-active');
+              hamburger.setAttribute('aria-expanded', String(isOpen));
+            },
+            { signal },
+          );
+
+          document.addEventListener(
+            'click',
+            (e) => {
+              const target = e.target as Node | null;
+              if (target && !hamburger.contains(target) && !mainNav.contains(target)) {
+                closeNav();
+              }
+            },
+            { signal },
+          );
+
+          document.addEventListener(
+            'keydown',
+            (e) => {
+              if (e.key === 'Escape' && mainNav.classList.contains('mobile-active')) {
+                closeNav();
+                hamburger.focus();
+              }
+            },
+            { signal },
+          );
+        }
+
+        // Quick Jump Command Palette (<dialog>)
+        const cmdDialog = document.getElementById('command-dialog') as HTMLDialogElement | null;
+        const cmdInput = document.getElementById('cmd-input') as HTMLInputElement | null;
+        const cmdList = document.getElementById('cmd-list');
+        const cmdEmpty = document.getElementById('cmd-empty');
+        const cmdStatus = document.getElementById('cmd-status');
+        const cmdClose = document.getElementById('cmd-close');
+
+        const openCommandMenu = () => {
+          if (!cmdDialog) return;
+          if (!cmdDialog.open) {
+            cmdDialog.showModal();
+          }
+          if (cmdInput) {
+            cmdInput.value = '';
+            filterCommands('');
+            window.requestAnimationFrame(() => cmdInput.focus());
+          }
+        };
+
+        const filterCommands = (query: string) => {
+          if (!cmdList) return;
+          const q = query.trim().toLowerCase();
+          const items = Array.from(cmdList.querySelectorAll<HTMLButtonElement>('.cmd-item'));
+          let visibleCount = 0;
+
+          items.forEach((item) => {
+            const hay = item.dataset.keywords ?? '';
+            const match = q === '' || hay.includes(q);
+            item.hidden = !match;
+            item.setAttribute('aria-selected', 'false');
+            if (match) {
+              if (visibleCount === 0) item.setAttribute('aria-selected', 'true');
+              visibleCount++;
+            }
+          });
+
+          if (cmdEmpty) cmdEmpty.hidden = visibleCount > 0;
+        };
+
+        const runCommandItem = async (item: HTMLButtonElement) => {
+          const href = item.dataset.href;
+          const action = item.dataset.action;
+          if (action === 'copy-email') {
+            try {
+              await navigator.clipboard.writeText('adnanoktar.ds@gmail.com');
+              if (cmdStatus) cmdStatus.textContent = 'Copied adnanoktar.ds@gmail.com to clipboard.';
+            } catch {
+              if (cmdStatus) cmdStatus.textContent = 'Direct email: adnanoktar.ds@gmail.com';
+            }
+            return;
+          }
+          if (action === 'toggle-theme') {
+            const next = toggleTheme();
+            if (cmdStatus) cmdStatus.textContent = `Switched theme to ${next.toUpperCase()} mode.`;
+            return;
+          }
+          if (href) {
+            cmdDialog?.close();
+            navigate(href);
+          }
+        };
+
+        document.querySelectorAll('#cmd-trigger, [data-open-command]').forEach((btn) => {
+          btn.addEventListener('click', openCommandMenu, { signal });
+        });
+
+        cmdClose?.addEventListener('click', () => cmdDialog?.close(), { signal });
+
+        cmdDialog?.addEventListener(
+          'click',
+          (e) => {
+            if (e.target === cmdDialog) cmdDialog.close();
+          },
+          { signal },
+        );
+
+        cmdInput?.addEventListener(
+          'input',
+          () => {
+            filterCommands(cmdInput.value);
+          },
+          { signal },
+        );
+
+        cmdInput?.addEventListener(
+          'keydown',
+          (e) => {
+            if (!cmdList) return;
+            const visible = Array.from(cmdList.querySelectorAll<HTMLButtonElement>('.cmd-item')).filter(
+              (el) => !el.hidden,
+            );
+            if (visible.length === 0) return;
+
+            let activeIdx = visible.findIndex((el) => el.getAttribute('aria-selected') === 'true');
+            if (activeIdx < 0) activeIdx = 0;
+
+            if (e.key === 'ArrowDown') {
+              e.preventDefault();
+              visible[activeIdx]?.setAttribute('aria-selected', 'false');
+              activeIdx = (activeIdx + 1) % visible.length;
+              visible[activeIdx]?.setAttribute('aria-selected', 'true');
+              visible[activeIdx]?.scrollIntoView({ block: 'nearest' });
+            } else if (e.key === 'ArrowUp') {
+              e.preventDefault();
+              visible[activeIdx]?.setAttribute('aria-selected', 'false');
+              activeIdx = (activeIdx - 1 + visible.length) % visible.length;
+              visible[activeIdx]?.setAttribute('aria-selected', 'true');
+              visible[activeIdx]?.scrollIntoView({ block: 'nearest' });
+            } else if (e.key === 'Enter') {
+              e.preventDefault();
+              runCommandItem(visible[activeIdx]);
+            }
+          },
+          { signal },
+        );
+
+        cmdList?.addEventListener(
+          'click',
+          (e) => {
+            const btn = (e.target as HTMLElement | null)?.closest<HTMLButtonElement>('.cmd-item');
+            if (btn) runCommandItem(btn);
+          },
+          { signal },
+        );
+
+        document.addEventListener(
+          'keydown',
+          (e) => {
+            if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+              e.preventDefault();
+              if (cmdDialog?.open) cmdDialog.close();
+              else openCommandMenu();
+            }
+          },
+          { signal },
+        );
+
+        // Lightbox (<dialog>) with Loading & Error States
+        const lbDialog = document.getElementById('lightbox-dialog') as HTMLDialogElement | null;
+        const lbTitle = document.getElementById('lightbox-title');
+        const lbCaption = document.getElementById('lightbox-caption');
+        const lbExternal = document.getElementById('lightbox-external') as HTMLAnchorElement | null;
+        const lbErrorLink = document.getElementById('lightbox-error-link') as HTMLAnchorElement | null;
+        const lbLoading = document.getElementById('lightbox-loading');
+        const lbError = document.getElementById('lightbox-error');
+        const lbImg = document.getElementById('lightbox-img') as HTMLImageElement | null;
+        const lbClose = document.getElementById('lightbox-close');
+        let activeLoadToken = 0;
+
+        const openLightbox = (src: string, title: string, caption: string, externalHref: string) => {
+          if (!lbDialog || !lbImg || !lbLoading || !lbError) return;
+          const token = ++activeLoadToken;
+
+          if (lbTitle) lbTitle.textContent = title || 'Document Inspection';
+          if (lbCaption) lbCaption.textContent = caption || '';
+          if (lbExternal) lbExternal.href = externalHref || src;
+          if (lbErrorLink) lbErrorLink.href = externalHref || src;
+
+          lbLoading.hidden = false;
+          lbError.hidden = true;
+          lbImg.hidden = true;
+          lbImg.removeAttribute('src');
+          lbImg.alt = title || 'Preview';
+
+          if (!lbDialog.open) lbDialog.showModal();
+
+          const loader = new Image();
+          loader.onload = () => {
+            if (token !== activeLoadToken) return;
+            lbImg.src = src;
+            lbLoading.hidden = true;
+            lbError.hidden = true;
+            lbImg.hidden = false;
+          };
+          loader.onerror = () => {
+            if (token !== activeLoadToken) return;
+            lbLoading.hidden = true;
+            lbImg.hidden = true;
+            lbImg.removeAttribute('src');
+            lbError.hidden = false;
+          };
+          loader.src = src;
+        };
+
+        document.addEventListener(
+          'click',
+          (e) => {
+            const trigger = (e.target as HTMLElement | null)?.closest<HTMLElement>('[data-lightbox-src]');
+            if (!trigger) return;
+            e.preventDefault();
+            openLightbox(
+              trigger.dataset.lightboxSrc ?? '',
+              trigger.dataset.lightboxTitle ?? 'Document Preview',
+              trigger.dataset.lightboxCaption ?? '',
+              trigger.dataset.lightboxExternal ?? trigger.dataset.lightboxSrc ?? '#',
+            );
+          },
+          { signal },
+        );
+
+        lbClose?.addEventListener('click', () => lbDialog?.close(), { signal });
+        lbDialog?.addEventListener(
+          'click',
+          (e) => {
+            if (e.target === lbDialog) lbDialog.close();
+          },
+          { signal },
+        );
+
+        // Copy Email Buttons
+        document.querySelectorAll<HTMLButtonElement>('[data-copy-email]').forEach((btn) => {
+          btn.addEventListener(
+            'click',
+            async () => {
+              const email = btn.dataset.copyEmail ?? 'adnanoktar.ds@gmail.com';
+              const label = btn.querySelector('[data-copy-label]');
+              const live = document.querySelector('[data-copy-live]');
+              try {
+                await navigator.clipboard.writeText(email);
+                if (label) label.textContent = 'Copied Email';
+                if (live) live.textContent = `Copied ${email} to clipboard.`;
+              } catch {
+                if (live) live.textContent = `Email: ${email}`;
+              }
+              window.setTimeout(() => {
+                if (label) label.textContent = 'Copy Email';
+              }, 2000);
+            },
+            { signal },
+          );
+        });
+
+        // Persona Audio Logs Keyboard / Tap Expanders
+        document.querySelectorAll<HTMLButtonElement>('[data-audio-toggle]').forEach((btn) => {
+          btn.addEventListener(
+            'click',
+            () => {
+              const id = btn.getAttribute('aria-controls');
+              if (!id) return;
+              const panel = document.getElementById(id);
+              if (!panel) return;
+              const nextExpanded = btn.getAttribute('aria-expanded') !== 'true';
+              btn.setAttribute('aria-expanded', String(nextExpanded));
+              panel.hidden = !nextExpanded;
+              btn.textContent = nextExpanded ? 'Hide Log' : 'Read Log';
+            },
+            { signal },
+          );
+        });
+
+        // Persona Radar Selector (Keyboard + Tap + Focus)
+        document.querySelectorAll<HTMLElement>('[data-radar-root]').forEach((root) => {
+          const titleEl = root.querySelector('[data-radar-readout-title]');
+          const detailEl = root.querySelector('[data-radar-readout-detail]');
+          const controls = root.querySelectorAll<HTMLElement | SVGElement>('[data-radar-select]');
+          const rings = root.querySelectorAll<SVGElement>('[data-radar-node]');
+
+          const selectAxis = (id: string, label: string, detail: string) => {
+            if (titleEl) titleEl.textContent = label;
+            if (detailEl) detailEl.textContent = detail;
+            controls.forEach((ctrl) => {
+              ctrl.setAttribute('aria-pressed', String(ctrl.dataset.radarSelect === id));
+            });
+            rings.forEach((ring) => {
+              ring.classList.toggle('is-selected', ring.dataset.radarNode === id);
+            });
+          };
+
+          const initialControl =
+            root.querySelector<HTMLElement | SVGElement>('[data-radar-select][aria-pressed="true"]') ?? controls[0];
+          if (initialControl) {
+            selectAxis(
+              initialControl.dataset.radarSelect ?? '',
+              initialControl.dataset.radarLabel ?? '',
+              initialControl.dataset.radarDetail ?? '',
+            );
+          }
+
+          controls.forEach((ctrl) => {
+            const activate = () => {
+              selectAxis(
+                ctrl.dataset.radarSelect ?? '',
+                ctrl.dataset.radarLabel ?? '',
+                ctrl.dataset.radarDetail ?? '',
+              );
+            };
+            ctrl.addEventListener('click', activate, { signal });
+            ctrl.addEventListener('focus', activate, { signal });
+            ctrl.addEventListener(
+              'keydown',
+              (e: Event) => {
+                if (e instanceof KeyboardEvent && (e.key === 'Enter' || e.key === ' ')) {
+                  e.preventDefault();
+                  activate();
+                }
+              },
+              { signal },
+            );
+          });
+        });
+
+        // Hero Cutout Intro Sequence (SSR role title stays complete on first paint)
+        const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const heroPhoto = document.querySelector('.hero-hidden-photo');
+        const heroLogo = document.querySelector('.hero-logo-trigger');
+        if (heroPhoto && heroLogo) {
+          heroLogo.addEventListener(
+            'click',
+            () => {
+              document.body.classList.toggle('intro-active');
+              heroLogo.classList.remove('logo-twitch');
+              void (heroLogo as HTMLElement).offsetWidth;
+              heroLogo.classList.add('logo-twitch');
+            },
+            { signal },
+          );
+
+          if (!reducedMotion) {
+            document.body.classList.add('intro-active');
+            const t1 = window.setTimeout(() => {
+              document.body.classList.remove('intro-active');
+              const t2 = window.setTimeout(() => {
+                heroLogo.classList.add('logo-twitch');
+                const t3 = window.setTimeout(() => {
+                  heroLogo.classList.remove('logo-twitch');
+                }, 550);
+                heroTimers.push(t3);
+              }, 320);
+              heroTimers.push(t2);
+            }, 950);
+            heroTimers.push(t1);
+          }
+        }
+      }
+
+      document.addEventListener('astro:before-swap', () => {
+        clearHeroTimers();
+        if (pageAbortController) pageAbortController.abort();
+      });
+
+      document.addEventListener('astro:page-load', setupPage);
+    </script>
+  </body>
+</html>

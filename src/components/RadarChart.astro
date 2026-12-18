@@ -1,0 +1,149 @@
+---
+import { RADAR_AXES } from '../data/persona';
+
+const polygonPoints = RADAR_AXES.map((a) => `${a.cx},${a.cy}`).join(' ');
+const defaultAxis = RADAR_AXES[2];
+---
+
+<div class="radar-shell stack-sm" data-radar-root>
+  <svg
+    width="100%"
+    viewBox="-90 -14 480 336"
+    xmlns="http://www.w3.org/2000/svg"
+    role="img"
+    aria-label="6-Axis Psychographic Telemetry Polygon Radar Chart"
+  >
+    <polygon
+      points="150,128 169.1,139 169.1,161 150,172 130.9,161 130.9,139"
+      fill="none"
+      stroke="var(--border-strong)"
+      stroke-width="1"
+      stroke-dasharray="2,2"
+      opacity="0.3"
+    />
+    <polygon
+      points="150,106 188.1,128 188.1,172 150,194 111.9,172 111.9,128"
+      fill="none"
+      stroke="var(--border-strong)"
+      stroke-width="1"
+      stroke-dasharray="2,2"
+      opacity="0.3"
+    />
+    <polygon
+      points="150,84 207.2,117 207.2,183 150,216 92.8,183 92.8,117"
+      fill="none"
+      stroke="var(--border-strong)"
+      stroke-width="1"
+      stroke-dasharray="2,2"
+      opacity="0.3"
+    />
+    <polygon
+      points="150,62 226.2,106 226.2,194 150,238 73.8,194 73.8,106"
+      fill="none"
+      stroke="var(--border-strong)"
+      stroke-width="1"
+      stroke-dasharray="2,2"
+      opacity="0.3"
+    />
+    <polygon
+      points="150,40 245.3,95 245.3,205 150,260 54.7,205 54.7,95"
+      fill="none"
+      stroke="var(--border-strong)"
+      stroke-width="1"
+      stroke-dasharray="2,2"
+      opacity="0.3"
+    />
+
+    <line x1="150" y1="150" x2="150" y2="40" stroke="var(--border-strong)" stroke-width="1" opacity="0.35" />
+    <line x1="150" y1="150" x2="245.3" y2="95" stroke="var(--border-strong)" stroke-width="1" opacity="0.35" />
+    <line x1="150" y1="150" x2="245.3" y2="205" stroke="var(--border-strong)" stroke-width="1" opacity="0.35" />
+    <line x1="150" y1="150" x2="150" y2="260" stroke="var(--border-strong)" stroke-width="1" opacity="0.35" />
+    <line x1="150" y1="150" x2="54.7" y2="205" stroke="var(--border-strong)" stroke-width="1" opacity="0.35" />
+    <line x1="150" y1="150" x2="54.7" y2="95" stroke="var(--border-strong)" stroke-width="1" opacity="0.35" />
+
+    <polygon
+      points={polygonPoints}
+      fill="var(--accent-primary)"
+      fill-opacity="0.28"
+      stroke="var(--accent-primary)"
+      stroke-width="3"
+      stroke-linejoin="round"
+    />
+
+    {
+      RADAR_AXES.map((axis) => (
+        <g>
+          <text
+            x={axis.tx}
+            y={axis.ty}
+            fill="var(--text-secondary)"
+            font-size="11"
+            font-family="var(--font-mono)"
+            text-anchor={axis.anchor}
+          >
+            <tspan x={axis.tx} dy="0">{axis.label}</tspan>
+            <tspan x={axis.tx} dy="14" fill="var(--text-primary)" font-weight="700">{axis.score}%</tspan>
+          </text>
+          <circle
+            cx={axis.cx}
+            cy={axis.cy}
+            r="6"
+            fill="var(--bg-surface)"
+            stroke="var(--accent-primary)"
+            stroke-width="2.5"
+            class:list={['radar-node-ring', { 'is-selected': axis.id === defaultAxis.id }]}
+            data-radar-node={axis.id}
+          />
+          <circle
+            cx={axis.cx}
+            cy={axis.cy}
+            r="16"
+            fill="transparent"
+            tabindex="0"
+            role="button"
+            aria-pressed={axis.id === defaultAxis.id ? 'true' : 'false'}
+            aria-label={`${axis.label} ${axis.score}%: ${axis.detail}`}
+            data-radar-select={axis.id}
+            data-radar-label={`${axis.label} | ${axis.score}%`}
+            data-radar-detail={axis.detail}
+            style="cursor: pointer;"
+          />
+        </g>
+      ))
+    }
+  </svg>
+
+  <div class="radar-traits" role="group" aria-label="Select Radar Axis Detail">
+    {
+      RADAR_AXES.map((axis) => (
+        <button
+          type="button"
+          class="radar-trait-btn"
+          aria-pressed={axis.id === defaultAxis.id ? 'true' : 'false'}
+          data-radar-select={axis.id}
+          data-radar-label={`${axis.label} | ${axis.score}%`}
+          data-radar-detail={axis.detail}
+        >
+          <span>{axis.label}</span>
+          <strong>{axis.score}%</strong>
+        </button>
+      ))
+    }
+  </div>
+
+  <div id="radar-readout" class="radar-readout" aria-live="polite">
+    <p class="font-mono text-accent" data-radar-readout-title style="font-size: 0.82rem; font-weight: 700;">
+      {defaultAxis.label} | {defaultAxis.score}%
+    </p>
+    <p class="text-secondary" data-radar-readout-detail style="font-size: 0.88rem; margin-top: 0.25rem;">
+      {defaultAxis.detail}
+    </p>
+  </div>
+</div>
+
+<style>
+  .radar-node-ring.is-selected {
+    fill: var(--accent-primary);
+    stroke: var(--text-primary);
+  }
+</style>

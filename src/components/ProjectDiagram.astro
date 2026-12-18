@@ -1,0 +1,32 @@
+---
+import type { DiagramStep } from '../data/projects';
+
+interface Props {
+  title?: string;
+  steps: DiagramStep[];
+}
+
+const { title = 'Pipeline Telemetry Flow', steps } = Astro.props;
+---
+
+<div class="diagram-box">
+  <div class="cluster-between" style="margin-bottom: var(--space-3);">
+    <span class="font-mono text-secondary" style="font-size: 0.78rem; text-transform: uppercase;">
+      {title}
+    </span>
+    <span class="font-mono text-tertiary" style="font-size: 0.72rem;">
+      {steps.length} STAGES
+    </span>
+  </div>
+  <div class="diagram-flow">
+    {
+      steps.map((node) => (
+        <div class="diagram-node">
+          <span class="diagram-node-step">{node.step}</span>
+          <span class="diagram-node-title">{node.title}</span>
+          <span class="diagram-node-detail">{node.detail}</span>
+        </div>
+      ))
+    }
+  </div>
+</div>

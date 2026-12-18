@@ -1,0 +1,100 @@
+---
+import { NAV_ITEMS } from '../data/site';
+import Icon from './Icon.astro';
+
+interface Props {
+  activeSection?: 'home' | 'profile' | 'projects' | 'persona';
+}
+
+const { activeSection } = Astro.props;
+const currentPath = Astro.url.pathname;
+
+function isNavActive(itemHref: string): boolean {
+  if (activeSection) {
+    if (activeSection === 'home') return itemHref === '/';
+    if (activeSection === 'profile') return itemHref === '/profile/';
+    if (activeSection === 'projects') return itemHref === '/project/';
+    if (activeSection === 'persona') return itemHref === '/persona/';
+  }
+  if (itemHref === '/') return currentPath === '/' || currentPath === '/index.html';
+  return currentPath.startsWith(itemHref.replace(/\/$/, ''));
+}
+---
+
+<header class="navbar">
+  <div class="container nav-bar-inner">
+    <nav class="nav-links" id="main-nav" aria-label="Primary Navigation">
+      {
+        NAV_ITEMS.map((item) => {
+          const active = isNavActive(item.href);
+          return (
+            <a
+              href={item.href}
+              class:list={['nav-link', { active }]}
+              aria-current={active ? 'page' : undefined}
+            >
+              {item.label}
+            </a>
+          );
+        })
+      }
+    </nav>
+
+    <div class="nav-tools">
+      <button
+        type="button"
+        id="cmd-trigger"
+        class="btn btn-outline btn-icon"
+        aria-label="Open Quick Jump Command Menu (Ctrl+K)"
+        aria-haspopup="dialog"
+      >
+        <span class="nav-jump-label">
+          <Icon name="search" size={16} />
+          <span>Jump</span>
+          <kbd class="kbd-chip nav-jump-kbd">Ctrl+K</kbd>
+        </span>
+      </button>
+
+      <button
+        type="button"
+        id="theme-toggle"
+        class="btn btn-outline btn-icon"
+        aria-label="Toggle Dark or Light Theme"
+      >
+        <span class="theme-icon-sun"><Icon name="sun" size={20} /></span>
+        <span class="theme-icon-moon"><Icon name="moon" size={20} /></span>
+      </button>
+
+      <button
+        type="button"
+        id="hamburger-btn"
+        class="btn btn-outline btn-icon"
+        aria-label="Open Navigation Menu"
+        aria-expanded="false"
+        aria-controls="main-nav"
+      >
+        <Icon name="menu" size={20} />
+      </button>
+    </div>
+  </div>
+</header>
+
+<style>
+  :global(:root) .theme-icon-sun,
+  :global([data-theme="dark"]) .theme-icon-sun {
+    display: inline-flex;
+  }
+
+  :global(:root) .theme-icon-moon,
+  :global([data-theme="dark"]) .theme-icon-moon {
+    display: none;
+  }
+
+  :global([data-theme="light"]) .theme-icon-sun {
+    display: none;
+  }
+
+  :global([data-theme="light"]) .theme-icon-moon {
+    display: inline-flex;
+  }
+</style>
