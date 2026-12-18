@@ -1,0 +1,210 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-18T07:05:00.000Z",
+  "title": "Design System: Adnan Oktar Portfolio",
+  "extensions": {
+    "colorMeta": {
+      "canvas-dark": {
+        "role": "neutral-ground",
+        "displayName": "Void Ground",
+        "canonical": "#000000",
+        "tonalRamp": ["#000000", "#0a0a0a", "#111111", "#222222", "#3b3b3b", "#666666", "#b8b8b8", "#ffffff"]
+      },
+      "surface-dark": {
+        "role": "neutral-surface",
+        "displayName": "Drafting Surface",
+        "canonical": "#0a0a0a",
+        "tonalRamp": ["#050505", "#0a0a0a", "#111111", "#1d1d1d", "#333333", "#666666", "#b8b8b8", "#f4f4f4"]
+      },
+      "elevated-dark": {
+        "role": "neutral-elevated",
+        "displayName": "Elevated Control",
+        "canonical": "#111111",
+        "tonalRamp": ["#0a0a0a", "#111111", "#1a1a1a", "#2b2b2b", "#464646", "#767676", "#c4c4c4", "#ffffff"]
+      },
+      "accent-dark": {
+        "role": "primary",
+        "displayName": "Hydrangea Signal Dark",
+        "canonical": "oklch(71.5% 0.165 282)",
+        "tonalRamp": ["#17123a", "#281e63", "#403196", "#5e4dc9", "#7b6ff2", "#9B94FF", "#c7c3ff", "#efeeff"]
+      },
+      "accent-light": {
+        "role": "primary",
+        "displayName": "Hydrangea Signal Light",
+        "canonical": "oklch(50.2% 0.205 290)",
+        "tonalRamp": ["#1c0c3b", "#321763", "#4d2594", "#6434b5", "#7A42D4", "#9869eb", "#c7aaf7", "#f4edff"]
+      },
+      "status-ok-dark": {
+        "role": "semantic-success",
+        "displayName": "Verified Green Dark",
+        "canonical": "#27c93f",
+        "tonalRamp": ["#07240c", "#0d4016", "#146622", "#1c9430", "#27c93f", "#56db69", "#98eba4", "#e4fbe7"]
+      },
+      "status-ok-light": {
+        "role": "semantic-success",
+        "displayName": "Verified Green Light",
+        "canonical": "#166534",
+        "tonalRamp": ["#051f0f", "#0b381b", "#114f28", "#166534", "#1f8546", "#3da865", "#8fd4a8", "#e3f8eb"]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display (Archivo 700)",
+        "purpose": "Hero headline and architectural section headers."
+      },
+      "heading": {
+        "displayName": "Heading (Archivo 700)",
+        "purpose": "Card titles, case-study sections, and sidebar headings."
+      },
+      "body": {
+        "displayName": "Body (Public Sans 400)",
+        "purpose": "Technical summaries, lists, and narrative documentation at 45-70ch."
+      },
+      "mono": {
+        "displayName": "Telemetry Mono (Azeret Mono 400/700)",
+        "purpose": "Latency benchmarks, tabular metrics, dates, subtitles, and interactive badges."
+      }
+    },
+    "shadows": [
+      {
+        "name": "card-rest",
+        "value": "6px 6px 0px var(--border-strong), -1px -1px 0px var(--border-strong)",
+        "purpose": "Standard Neo-Brutalist elevation with Windows high-DPI sub-pixel border lock."
+      },
+      {
+        "name": "card-hover",
+        "value": "9px 9px 0px var(--accent-primary), -1px -1px 0px var(--border-strong)",
+        "purpose": "Accent offset elevation during pointer hover without dark-mode background flash."
+      },
+      {
+        "name": "control-rest",
+        "value": "3px 3px 0px var(--border-strong)",
+        "purpose": "Tactile offset shadow on buttons and compact leisure tiles."
+      },
+      {
+        "name": "control-hover",
+        "value": "4px 4px 0px var(--accent-primary)",
+        "purpose": "Accent offset elevation on interactive button hover."
+      }
+    ],
+    "motion": [
+      {
+        "name": "duration-fast",
+        "value": "150ms",
+        "purpose": "Button tactile press, badge highlight, and focus transitions."
+      },
+      {
+        "name": "duration-view",
+        "value": "200ms",
+        "purpose": "Astro ClientRouter GPU page transition."
+      },
+      {
+        "name": "duration-boot",
+        "value": "420ms",
+        "purpose": "Non-blocking first-visit top telemetry intro stripe."
+      },
+      {
+        "name": "ease-out-architect",
+        "value": "cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "Decisive deceleration for card reveals and hero cutout slide."
+      }
+    ],
+    "breakpoints": [
+      { "name": "narrow", "value": "< 600px" },
+      { "name": "intermediate", "value": "600px - 1024px" },
+      { "name": "wide", "value": "> 1024px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "High-contrast primary CTA using 50px flush height and tactile press state.",
+      "html": "<a href=\"#projects\" class=\"ds-btn-primary\">VIEW PROJECTS</a>",
+      "css": ".ds-btn-primary { display: inline-flex; align-items: center; justify-content: center; height: 50px; padding: 0 1.5rem; box-sizing: border-box; font-family: 'Azeret Mono', monospace; font-size: 0.875rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; text-decoration: none; background: var(--text-primary, #ffffff); color: var(--bg-base, #000000); border: 2px solid var(--border-strong, #ffffff); box-shadow: 3px 3px 0px var(--border-strong, #ffffff); transition: transform 150ms ease, box-shadow 150ms ease, background-color 150ms ease; } .ds-btn-primary:hover { background: var(--accent-primary, #9B94FF); color: var(--accent-ink, #000000); border-color: var(--accent-primary, #9B94FF); transform: translate(-1px, -1px); box-shadow: 4px 4px 0px var(--accent-primary, #9B94FF); } .ds-btn-primary:focus-visible { outline: 2px solid var(--accent-primary, #9B94FF); outline-offset: 4px; } .ds-btn-primary:active { transform: translate(3px, 3px); box-shadow: 0 0 0 transparent; }"
+    },
+    {
+      "name": "Outline Action Button",
+      "kind": "button",
+      "refersTo": "button-outline",
+      "description": "Secondary framed action with inline SVG icon matching 50px hero baseline.",
+      "html": "<a href=\"#cv\" class=\"ds-btn-outline\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" aria-hidden=\"true\"><path d=\"M14 2H6v20h12V8z\"/><path d=\"M14 2v6h6\"/></svg><span>VIEW CV</span></a>",
+      "css": ".ds-btn-outline { display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; height: 50px; padding: 0 1.5rem; box-sizing: border-box; font-family: 'Azeret Mono', monospace; font-size: 0.875rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; text-decoration: none; background: transparent; color: var(--text-primary, #ffffff); border: 2px solid var(--border-strong, #ffffff); box-shadow: 3px 3px 0px var(--border-strong, #ffffff); transition: transform 150ms ease, box-shadow 150ms ease, background-color 150ms ease; } .ds-btn-outline:hover { background: var(--accent-primary, #9B94FF); color: var(--accent-ink, #000000); border-color: var(--accent-primary, #9B94FF); transform: translate(-1px, -1px); box-shadow: 4px 4px 0px var(--accent-primary, #9B94FF); } .ds-btn-outline:focus-visible { outline: 2px solid var(--accent-primary, #9B94FF); outline-offset: 4px; } .ds-btn-outline:active { transform: translate(3px, 3px); box-shadow: 0 0 0 transparent; }"
+    },
+    {
+      "name": "Social Icon Square",
+      "kind": "button",
+      "refersTo": "button-icon-square",
+      "description": "Precision 50x50px icon action aligned flush with primary Hero CTAs.",
+      "html": "<a href=\"#github\" class=\"ds-btn-icon\" aria-label=\"GitHub Profile\"><svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"currentColor\" aria-hidden=\"true\"><path d=\"M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.15-1.11-1.46-1.11-1.46-.91-.62.07-.61.07-.61 1 .07 1.53 1.03 1.53 1.03.89 1.52 2.34 1.08 2.91.83.09-.65.35-1.08.63-1.33-2.22-.25-4.56-1.11-4.56-4.95 0-1.09.39-1.99 1.03-2.69-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.02a9.56 9.56 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.38.2 2.4.1 2.65.64.7 1.03 1.6 1.03 2.69 0 3.85-2.34 4.7-4.57 4.95.36.31.68.92.68 1.85v2.75c0 .27.18.58.69.48A10 10 0 0 0 12 2z\"/></svg></a>",
+      "css": ".ds-btn-icon { display: inline-flex; align-items: center; justify-content: center; width: 50px; height: 50px; box-sizing: border-box; background: transparent; color: var(--text-primary, #ffffff); border: 2px solid var(--border-strong, #ffffff); box-shadow: 3px 3px 0px var(--border-strong, #ffffff); transition: transform 150ms ease, box-shadow 150ms ease, background-color 150ms ease; } .ds-btn-icon:hover { background: var(--accent-primary, #9B94FF); color: var(--accent-ink, #000000); border-color: var(--accent-primary, #9B94FF); transform: translate(-1px, -1px); box-shadow: 4px 4px 0px var(--accent-primary, #9B94FF); } .ds-btn-icon:focus-visible { outline: 2px solid var(--accent-primary, #9B94FF); outline-offset: 4px; } .ds-btn-icon:active { transform: translate(3px, 3px); box-shadow: 0 0 0 transparent; }"
+    },
+    {
+      "name": "Neo-Brutalist Card",
+      "kind": "card",
+      "refersTo": "card-surface",
+      "description": "Sharp surface container with -1px -1px sub-pixel safety shadow and zero flashbang hover.",
+      "html": "<article class=\"ds-card\"><span class=\"ds-domain\">MULTIMODAL COMPUTER VISION</span><h3>REGOKEMON</h3><p>CLIP ViT-B/32 + FAISS retrieval across 20,617 cards at ~18 ms GPU component latency.</p></article>",
+      "css": ".ds-card { background: var(--bg-surface, #0a0a0a); color: var(--text-primary, #ffffff); border: 2px solid var(--border-strong, #ffffff); padding: 1.5rem; box-shadow: 6px 6px 0px var(--border-strong, #ffffff), -1px -1px 0px var(--border-strong, #ffffff); transition: transform 200ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 200ms cubic-bezier(0.16, 1, 0.3, 1); } .ds-card:hover { transform: translate(-3px, -3px); box-shadow: 9px 9px 0px var(--accent-primary, #9B94FF), -1px -1px 0px var(--border-strong, #ffffff); } .ds-domain { font-family: 'Azeret Mono', monospace; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.08em; color: var(--accent-primary, #9B94FF); } .ds-card h3 { margin: 0.4rem 0; font-family: 'Archivo', sans-serif; } .ds-card p { margin: 0; color: var(--text-secondary, #b8b8b8); font-family: 'Public Sans', sans-serif; line-height: 1.6; }"
+    },
+    {
+      "name": "Technical Badge",
+      "kind": "chip",
+      "refersTo": "badge-tag",
+      "description": "Rectangular mono label using high-contrast border-subtle and accent hover state.",
+      "html": "<span class=\"ds-badge\">FAISS | CUDA</span>",
+      "css": ".ds-badge { display: inline-block; padding: 0.25rem 0.65rem; font-family: 'Azeret Mono', monospace; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.06em; border: 1px solid var(--border-subtle, #666666); color: var(--text-secondary, #b8b8b8); transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease; } .ds-badge:hover { background: var(--accent-primary, #9B94FF); color: var(--accent-ink, #000000); border-color: var(--accent-primary, #9B94FF); }"
+    },
+    {
+      "name": "Sticky Navigation Bar",
+      "kind": "nav",
+      "description": "Sticky monochrome header pairing 4 route destinations with Ctrl+K Quick Jump and Theme Toggle.",
+      "html": "<header class=\"ds-nav\"><nav aria-label=\"Primary\"><a href=\"/\" class=\"ds-link active\">HOME</a><a href=\"/profile/\" class=\"ds-link\">PROFILE</a><a href=\"/project/\" class=\"ds-link\">PROJECTS</a><a href=\"/persona/\" class=\"ds-link\">PERSONA</a></nav><div class=\"ds-actions\"><button type=\"button\" class=\"ds-tool\">JUMP [CTRL+K]</button></div></header>",
+      "css": ".ds-nav { display: flex; align-items: center; justify-content: space-between; padding: 0.85rem 1.25rem; background: var(--bg-base, #000000); border-bottom: 2px solid var(--border-strong, #ffffff); } .ds-nav nav { display: flex; gap: 1.5rem; } .ds-link { color: var(--text-secondary, #b8b8b8); font-family: 'Azeret Mono', monospace; font-size: 0.85rem; text-decoration: none; border-bottom: 2px solid transparent; padding-bottom: 2px; } .ds-link.active, .ds-link:hover { color: var(--accent-primary, #9B94FF); border-bottom-color: var(--accent-primary, #9B94FF); } .ds-tool { min-height: 44px; padding: 0 0.85rem; font-family: 'Azeret Mono', monospace; font-size: 0.78rem; color: var(--text-primary, #ffffff); background: transparent; border: 2px solid var(--border-strong, #ffffff); cursor: pointer; } .ds-tool:focus-visible { outline: 2px solid var(--accent-primary, #9B94FF); outline-offset: 3px; }"
+    },
+    {
+      "name": "Quick Jump Command Palette",
+      "kind": "input",
+      "description": "Native dialog search surface replacing dead language dropdowns with instant navigation and email copy.",
+      "html": "<div class=\"ds-cmd\"><input type=\"search\" aria-label=\"Quick jump destination\" placeholder=\"Jump to project, CV, or record...\" /><div class=\"ds-cmd-item\"><span>REGOKEMON Case Study</span><kbd>ENTER</kbd></div></div>",
+      "css": ".ds-cmd { background: var(--bg-surface, #0a0a0a); border: 2px solid var(--border-strong, #ffffff); box-shadow: 6px 6px 0px var(--border-strong, #ffffff); width: 100%; max-width: 460px; } .ds-cmd input { width: 100%; box-sizing: border-box; padding: 0.85rem 1rem; border: none; border-bottom: 2px solid var(--border-strong, #ffffff); background: var(--bg-elevated, #111111); color: var(--text-primary, #ffffff); font-family: 'Azeret Mono', monospace; font-size: 0.875rem; } .ds-cmd input:focus-visible { outline: 2px solid var(--accent-primary, #9B94FF); outline-offset: -2px; } .ds-cmd-item { display: flex; justify-content: space-between; align-items: center; padding: 0.75rem 1rem; color: var(--text-primary, #ffffff); font-family: 'Public Sans', sans-serif; } .ds-cmd-item kbd { font-family: 'Azeret Mono', monospace; font-size: 0.72rem; border: 1px solid var(--border-subtle, #666666); padding: 0.15rem 0.4rem; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Architectural Telemetry Sheet",
+    "overview": "This interface pairs stark monochrome engineering blueprints with disciplined Hydrangea Violet telemetry cues. Every surface uses crisp right angles (`0px` radius), hard directional offset shadows, and clean typographic contrast so technical specifications, model latencies, and interactive artifacts read like an instrument specification sheet rather than a decorative startup template.",
+    "keyCharacteristics": [
+      "Absolute 0px structural geometry across buttons, cards, badges, dialogs, and media frames.",
+      "Dual-mode Dark (#000000 base) and Light (#ffffff base) parity with zero dark-mode white flashbangs on hover.",
+      "-1px -1px 0px card border-safety shadow preventing high-DPI sub-pixel border disappearance on Windows displays.",
+      "Native HTML <dialog> overlays for [Ctrl+K] Quick Jump and Lightbox inspection without blocking viewport scroll traps."
+    ],
+    "rules": [
+      {
+        "name": "The Zero Flashbang Rule",
+        "body": "Interactive hover states on dark cards never invert to #ffffff; cards translate slightly and shift their hard offset shadow to --accent-primary.",
+        "section": "colors"
+      },
+      {
+        "name": "The Accent Ink Rule",
+        "body": "Text or icons placed inside --accent-primary fills always read --accent-ink, ensuring AA compliance across both Light and Dark themes.",
+        "section": "colors"
+      }
+    ],
+    "dos": [
+      "Do include -1px -1px 0px var(--border-strong) on .card shadows so top and left 2px borders never drop on fractional Windows DPI scaling.",
+      "Do pair --accent-primary backgrounds exclusively with --accent-ink foreground text across buttons, badges, and selection states.",
+      "Do enforce height: 50px uniform baseline across all Hero CTA buttons (VIEW PROJECTS, VIEW CV, LinkedIn, GitHub, Email).",
+      "Do keep every interactive target >= 44x44px, keyboard reachable, and visibly outlined with :focus-visible.",
+      "Do translate BPA HIMIT formally as Student Representative Council | BPA HIMIT and separate labels with | without parentheses."
+    ],
+    "donts": [
+      "Don't invert dark-mode card backgrounds to #ffffff on hover (prevents dark-mode flashbangs).",
+      "Don't add READ PROFILE back into the / Hero CTA row, lock Home or Profile vertical scroll with overflow: hidden, or reintroduce fake EN/ID placeholder dropdowns.",
+      "Don't nest .card boxes inside outer .card wrappers (use flat surface sections when grouping poster grids).",
+      "Don't expose private local files in img/certificates/ or copy false ATS-Friendly Text badges onto raster certificate pages.",
+      "Don't use em dashes, rounded pills (border-radius: 9999px), or unverified claims (99.9% uptime, YOLO ownership, JS/HTML/CSS core skills)."
+    ]
+  }
+}

@@ -1,42 +1,36 @@
-# Adnan Oktar - Professional Portfolio
+# Adnan Oktar | Portfolio
 
-This repository contains the source code for my personal portfolio website. It is engineered with a strict **Neo-Brutalist architectural approach**, prioritizing performance, zero-dependency rendering, and a striking monochromatic aesthetic.
+Static Astro 5 portfolio engineered with a monochrome Neo-Brutalist architectural system (`#000000` / `#ffffff` base + Hydrangea Violet `#9B94FF` / `#7A42D4` interactive signal), self-hosted Fontsource typography (`Archivo`, `Public Sans`, `Azeret Mono`), and verified WCAG AA contrast in both Dark and Light themes.
 
-## 🌐 Live Demo
-The website is deployed and automatically synced via Vercel:
+## Live URL
+
 **[adnanoktar.vercel.app](https://adnanoktar.vercel.app)**
 
-## 🛠️ Technology Stack
-- **Architecture**: Multi-page Application (MPA) for optimal static routing and SEO.
-- **Structure**: Semantic HTML5.
-- **Styling**: Pure Vanilla CSS3 (Custom Design System with CSS Variables, no Tailwind/Bootstrap).
-- **Logic**: Vanilla ES6 JavaScript (Zero heavy frameworks like React/Vue).
-- **Asset Management**: GitHub Issues CDN (All high-resolution certificates and media are hosted externally via GitHub Issues CDN to maintain an ultra-lightweight repository and prevent Vercel 404 deployment errors).
-- **Deployment**: Vercel Git Integration.
+## Stack
 
-## ✨ Core Features
-- **Strict Monochrome Theme**: Designed with an absolute black, white, and gray palette to give an elegant architectural feel.
-- **Hydrangea Violet Accent**: A single, striking interactive accent color (`#8c52ff`) injected strictly on hovers, text selection, and active states to provide micro-interaction feedback without cluttering the UI.
-- **Native Light/Dark Mode**: Built-in instantaneous theme toggling engine powered by root CSS variables and `localStorage` caching. Flashbang prevention integrated for comfortable dark mode hover states.
-- **Absolute Precision Spacing & Alignment**: Strict adherence to a 1rem (`gap-4`) spacing system and `-1px -1px 0px` box-shadows across all structural components to maintain true Brutalist alignment without sub-pixel rendering bugs on high-DPI screens.
-- **Micro-Interactions & Custom Cursor**: 
-  - Sharp, brutalist square custom cursor that rotates into a diamond (`45deg`) on interactive elements.
-  - Enterprise deployment-style boot loader sequence.
-  - Brutalist drop-shadow popping animations with precise `.card-static` exceptions for complex SVGs.
-- **Smooth PPT-like Page Transitions**: A custom Javascript link interceptor creates seamless, presentation-style `slide-up` and `fade-in` transitions across the Multi-page Application.
-- **Interactive Radar Chart**: A bespoke, pure SVG-based psychographic profiling engine (Radar Chart) integrated with a custom-built `.brutalist-tooltip` logic.
+- **Framework:** Astro 5 (`output: 'static'`, `build.format: 'directory'`) with `<ClientRouter />` View Transitions
+- **Type Safety:** Strict TypeScript data layer (`src/data/*.ts`)
+- **Typography:** Self-hosted `@fontsource/archivo`, `@fontsource/public-sans`, `@fontsource/azeret-mono`
+- **Media Optimization:** `astro:assets` `<Image />` powered by Sharp (`src/assets/`) + GitHub Issues CDN / EF SET CDN for external verification scans
+- **Deployment:** Vercel static directory build with `vercel.json` HTTP `308` legacy `.html` redirects
 
-## 🗂️ Site Structure
-1. **Home**: High-impact landing page restricted to a strict 100vh, non-scrollable viewport (`overflow: hidden`).
-2. **Profile**: Detailed grid encompassing Education, Organization, Technical Expertise, Competitions, and Languages, with dedicated sub-pages for verifiable certificates. Includes a robust "Applied Data Science practitioner" bio section.
-3. **Projects**: In-depth case studies for flagship Data Science and Software Engineering projects (Web-ISPU, REGOKEMON, ELYSIA, VibePlay).
-4. **Persona**: Personal identity, psychographic metrics (MBTI INFJ-T, Enneagram 5w4 & 5w6, Hogwarts House), curated Spotify audio logs, and repositories of leisure.
-5. **CV (Curriculum Vitae)**: Dedicated interactive resume preview page featuring high-res PDF display and an action panel for downloading the ATS-optimized master document.
+## Site Architecture
 
-## 🚀 How to Run Locally
-Because this project is built entirely with pure HTML, CSS, and JS, no build tools or package managers (`npm`) are required.
-1. Clone this repository: `git clone https://github.com/Bejochan/portofolio.git`
-2. Open the folder and double-click `index.html` to open it directly in your favorite web browser.
+- `/` (`Home`): Identity hero, 50px flush CTA baseline (`VIEW PROJECTS`, `VIEW CV`, LinkedIn, GitHub, Email), portrait cutout Easter egg, and Selected Production Systems lead showcase.
+- `/profile/`: Academic dossier (D4 Applied Data Science at PENS, GPA 3.63), 4 technical expertise clusters, leadership and competition highlights, and clickable language credentials (`EF SET | C2`, `PEPT | 450`).
+- `/profile/competitions/`: 6 national competition records and 4 accredited certifications with Lightbox zoom and direct online verification links.
+- `/profile/organization/`: 7 official organizational and committee records.
+- `/profile/certificates/<slug>/`: All 18 dedicated multi-page credential views with Lightbox zoom, official IDs / SK numbers, and issuer verification links.
+- `/project/` & `/project/<slug>/`: Deep-dive technical case studies for `REGOKEMON`, `Web-ISPU`, `ELYSIA`, and `VibePlay` featuring architecture pipeline diagrams, empirical benchmark tables, Lightbox galleries, and explicit teammate ownership attribution.
+- `/cv/`: High-DPI preview and downloadable 1-page A4 ATS CV (`public/docs/Curriculum_Vitae.pdf`).
+- `/persona/`: Off-duty logs (`CULTURE FIT`, keyboard-accessible Spotify `AUDIO LOGS`, interactive 6-axis `RadarChart`, `Letterboxd Top 4`, `Backloggd Top 4`).
 
----
-*Engineered by Adnan Oktar (2026).*
+## Local Development
+
+```sh
+pnpm install
+pnpm run dev
+pnpm exec astro check
+pnpm run build
+pnpm run preview
+```
