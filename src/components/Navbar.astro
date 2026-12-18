@@ -1,5 +1,6 @@
 ---
 import { NAV_ITEMS } from '../data/site';
+import AoLogo from './AoLogo.astro';
 import Icon from './Icon.astro';
 
 interface Props {
@@ -23,6 +24,10 @@ function isNavActive(itemHref: string): boolean {
 
 <header class="navbar">
   <div class="container nav-bar-inner">
+    <a href="/" class="nav-mobile-brand" aria-label="Adnan Oktar Home">
+      <AoLogo />
+    </a>
+
     <nav class="nav-links" id="main-nav" aria-label="Primary Navigation">
       {
         NAV_ITEMS.map((item) => {
@@ -77,6 +82,7 @@ function isNavActive(itemHref: string): boolean {
       </button>
     </div>
   </div>
+  <div id="scroll-progress-bar" class="navbar-progress" aria-hidden="true"></div>
 </header>
 
 <style>

@@ -8,8 +8,9 @@ const defaultAxis = RADAR_AXES[2];
 <div class="radar-shell stack-sm" data-radar-root>
   <svg
     width="100%"
-    viewBox="-90 -14 480 336"
+    viewBox="-95 -16 490 340"
     xmlns="http://www.w3.org/2000/svg"
+    style="overflow: visible;"
     role="img"
     aria-label="6-Axis Psychographic Telemetry Polygon Radar Chart"
   >
@@ -62,6 +63,7 @@ const defaultAxis = RADAR_AXES[2];
     <line x1="150" y1="150" x2="54.7" y2="95" stroke="var(--border-strong)" stroke-width="1" opacity="0.35" />
 
     <polygon
+      class="radar-poly"
       points={polygonPoints}
       fill="var(--accent-primary)"
       fill-opacity="0.28"
@@ -106,7 +108,7 @@ const defaultAxis = RADAR_AXES[2];
             data-radar-select={axis.id}
             data-radar-label={`${axis.label} | ${axis.score}%`}
             data-radar-detail={axis.detail}
-            style="cursor: pointer;"
+            data-tooltip={`${axis.label} | ${axis.score}%: ${axis.detail}`}
           />
         </g>
       ))

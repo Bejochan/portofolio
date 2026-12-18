@@ -1,15 +1,143 @@
-<div id="boot-stripe" class="boot-stripe" aria-hidden="true" transition:persist="boot"></div>
+<div
+  id="boot-loader"
+  class="boot-loader"
+  role="region"
+  aria-label="System initialization sequence"
+  transition:persist="boot"
+>
+  <div class="boot-loader-head">
+    <span class="font-mono text-secondary" style="font-size: 0.78rem; letter-spacing: 0.14em;">
+      ADNAN OKTAR // ARCHITECTURAL TELEMETRY BOOT
+    </span>
+    <button type="button" id="boot-skip-btn" class="btn btn-outline btn-sm">
+      SKIP INTRO [ESC]
+    </button>
+  </div>
+
+  <div id="boot-content" class="boot-loader-body" aria-live="off">
+    <div class="boot-loader-line">
+      <span class="boot-loader-prompt">&gt;</span>
+      <span>Initializing deployment environment...</span>
+    </div>
+  </div>
+
+  <div class="boot-loader-foot">
+    <div class="cluster-between font-mono text-tertiary" style="font-size: 0.75rem;">
+      <span id="boot-status-text">MOUNTING RUNTIME</span>
+      <span id="boot-pct-text" class="tabular-nums">15%</span>
+    </div>
+    <div class="boot-loader-track" aria-hidden="true">
+      <div id="boot-progress-fill" class="boot-loader-fill" style="transform: scaleX(0.15);"></div>
+    </div>
+  </div>
+</div>
+
 <script is:inline>
   (function () {
-    var stripe = document.getElementById('boot-stripe');
-    if (!stripe) return;
-    if (sessionStorage.getItem('booted')) {
-      stripe.classList.add('done');
+    var loader = document.getElementById('boot-loader');
+    var content = document.getElementById('boot-content');
+    var fill = document.getElementById('boot-progress-fill');
+    var pct = document.getElementById('boot-pct-text');
+    var statusText = document.getElementById('boot-status-text');
+    var skipBtn = document.getElementById('boot-skip-btn');
+
+    function finishBoot(immediate) {
+      if (window.__aoBootDone) return;
+      window.__aoBootDone = true;
+      try {
+        sessionStorage.setItem('booted', 'true');
+      } catch (e) {}
+      document.documentElement.classList.add('ao-already-booted');
+      if (loader) {
+        if (immediate) {
+          loader.style.display = 'none';
+          window.dispatchEvent(new CustomEvent('ao:boot-complete'));
+        } else {
+          loader.classList.add('is-done');
+          window.setTimeout(function () {
+            window.dispatchEvent(new CustomEvent('ao:boot-complete'));
+          }, 200);
+          window.setTimeout(function () {
+            loader.style.display = 'none';
+          }, 390);
+        }
+      } else {
+        window.dispatchEvent(new CustomEvent('ao:boot-complete'));
+      }
+    }
+
+    var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var alreadyBooted = false;
+    try {
+      alreadyBooted = sessionStorage.getItem('booted') === 'true';
+    } catch (e) {}
+
+    if (!loader || alreadyBooted || reduced) {
+      finishBoot(true);
       return;
     }
-    sessionStorage.setItem('booted', 'true');
-    window.setTimeout(function () {
-      stripe.classList.add('done');
-    }, 440);
+
+    window.__aoBootDone = false;
+    try {
+      sessionStorage.setItem('booted', 'true');
+    } catch (e) {}
+
+    var lines = [
+      { text: 'Resolving self-hosted typography & contrast tokens...', pct: 0.38, status: 'VERIFYING TOKENS' },
+      { text: 'Hydrating 4 deployed AI & data systems [CLIP / Chronos / Gemini / SQL]...', pct: 0.64, status: 'HYDRATING SYSTEMS' },
+      { text: 'Binding 18 verified credentials & telemetry charts...', pct: 0.86, status: 'ATTACHING RECORDS' },
+      { text: 'Deployment ready. Routing traffic to Adnan Oktar //', pct: 1, status: 'TRAFFIC LIVE' },
+    ];
+
+    var idx = 0;
+    var timer = null;
+
+    function onKey(e) {
+      if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        abortAndFinish();
+      }
+    }
+
+    function abortAndFinish() {
+      if (timer) window.clearTimeout(timer);
+      document.removeEventListener('keydown', onKey);
+      finishBoot(false);
+    }
+
+    if (skipBtn) {
+      skipBtn.addEventListener('click', abortAndFinish, { once: true });
+    }
+    document.addEventListener('keydown', onKey);
+
+    function stepLine() {
+      if (window.__aoBootDone) return;
+      if (idx < lines.length) {
+        var entry = lines[idx++];
+        if (content) {
+          var row = document.createElement('div');
+          row.className = 'boot-loader-line';
+          var prompt = document.createElement('span');
+          prompt.className = 'boot-loader-prompt';
+          prompt.textContent = '>';
+          var span = document.createElement('span');
+          span.textContent = entry.text;
+          row.appendChild(prompt);
+          row.appendChild(span);
+          content.appendChild(row);
+        }
+        if (fill) fill.style.transform = 'scaleX(' + entry.pct + ')';
+        if (pct) pct.textContent = Math.round(entry.pct * 100) + '%';
+        if (statusText) statusText.textContent = entry.status;
+        timer = window.setTimeout(stepLine, 175);
+      } else {
+        timer = window.setTimeout(function () {
+          document.removeEventListener('keydown', onKey);
+          finishBoot(false);
+        }, 200);
+      }
+    }
+
+    timer = window.setTimeout(stepLine, 160);
   })();
 </script>

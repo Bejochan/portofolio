@@ -54,18 +54,41 @@ const canonicalUrl = new URL(Astro.url.pathname, SITE.url).toString();
 
     <script is:inline>
       (function () {
-        function applySavedTheme() {
+        function syncDocumentState() {
+          var root = document.documentElement;
           var saved = null;
           try {
             saved = localStorage.getItem('theme_mode');
           } catch (e) {}
           var theme = saved === 'light' ? 'light' : 'dark';
-          document.documentElement.setAttribute('data-theme', theme);
+          root.setAttribute('data-theme', theme);
+
+          var reduced = Boolean(
+            window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches
+          );
+          root.classList.toggle('ao-motion-ready', !reduced);
+
+          var booted = reduced;
+          if (!booted) {
+            try {
+              booted = sessionStorage.getItem('booted') === 'true';
+            } catch (e) {}
+          }
+          root.classList.toggle('ao-already-booted', booted);
+
+          var fine = Boolean(
+            window.matchMedia && window.matchMedia('(pointer: fine) and (hover: hover)').matches
+          );
+          root.classList.toggle('ao-cursor-enabled', fine && !reduced);
+          root.classList.toggle('ao-cursor-popover', Boolean(window.__aoCursorPopoverSupported));
         }
-        applySavedTheme();
+
+        window.__aoSyncDocumentState = syncDocumentState;
+        syncDocumentState();
+
         if (!window.__aoThemeSwapBound) {
           window.__aoThemeSwapBound = true;
-          document.addEventListener('astro:after-swap', applySavedTheme);
+          document.addEventListener('astro:after-swap', syncDocumentState);
         }
       })();
     </script>
@@ -84,18 +107,91 @@ const canonicalUrl = new URL(Astro.url.pathname, SITE.url).toString();
     <Footer />
     <CommandMenu />
     <Lightbox />
-    <div id="custom-cursor" class="custom-cursor" aria-hidden="true" transition:persist="cursor"></div>
+
+    <div id="route-curtain" class="route-curtain" aria-hidden="true" transition:persist="route-curtain">
+      <span class="route-curtain-tag">SIGNAL ROUTE //</span>
+      <span id="route-curtain-label" class="route-curtain-label">ROUTING TO DESTINATION //</span>
+    </div>
+
+    <div
+      id="brutalist-tooltip"
+      class="brutalist-tooltip"
+      role="tooltip"
+      aria-hidden="true"
+      transition:persist="tooltip"
+    ></div>
+
+    <div
+      id="custom-cursor"
+      class="custom-cursor"
+      popover="manual"
+      aria-hidden="true"
+      transition:persist="cursor"
+    >
+      <span class="custom-cursor-reticle"></span>
+    </div>
 
     <script>
       import { navigate } from 'astro:transitions/client';
 
+      interface PreparationEventLike extends Event {
+        from: URL;
+        to: URL;
+        sourceElement?: Element;
+        signal: AbortSignal;
+        defaultPrevented: boolean;
+        loader: () => Promise<void>;
+      }
+
+      const CURSOR_HOVER_SELECTOR =
+        'a, button, [role="button"], input, select, textarea, summary, .card, .zoom-trigger, .badge--interactive';
+
       let pageAbortController: AbortController | null = null;
       let heroTimers: number[] = [];
+      let sweepToken = 0;
+      let curtainResetTimer: number | null = null;
+      let scrollProgressBound = false;
+      let lastPointerX = -1;
+      let lastPointerY = -1;
+
+      function promoteCursorTopLayer() {
+        const cursor = document.getElementById('custom-cursor') as
+          | (HTMLElement & { showPopover?: () => void; hidePopover?: () => void })
+          | null;
+        if (!cursor || typeof cursor.showPopover !== 'function') return;
+        const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const prefersFine = window.matchMedia('(pointer: fine) and (hover: hover)').matches;
+        if (reduced || !prefersFine) return;
+        try {
+          if (cursor.matches(':popover-open') && typeof cursor.hidePopover === 'function') {
+            cursor.hidePopover();
+          }
+          cursor.showPopover();
+          (window as unknown as { __aoCursorPopoverSupported?: boolean }).__aoCursorPopoverSupported = true;
+          document.documentElement.classList.add('ao-cursor-popover');
+        } catch {
+          /* Ignore environments rejecting popover promotion */
+        }
+      }
+
+      function syncCursorHoverAtPointer() {
+        const cursor = document.getElementById('custom-cursor');
+        if (!cursor || !cursor.classList.contains('active') || lastPointerX < 0 || lastPointerY < 0) {
+          cursor?.classList.remove('hover');
+          return;
+        }
+        const hit = document.elementFromPoint(lastPointerX, lastPointerY) as HTMLElement | null;
+        if (hit?.closest(CURSOR_HOVER_SELECTOR)) {
+          cursor.classList.add('hover');
+        } else {
+          cursor.classList.remove('hover');
+        }
+      }
 
       function clearHeroTimers() {
         heroTimers.forEach((id) => window.clearTimeout(id));
         heroTimers = [];
-        document.body.classList.remove('intro-active');
+        document.body.classList.remove('intro-active', 'cutout-peek');
       }
 
       function toggleTheme() {
@@ -110,17 +206,91 @@ const canonicalUrl = new URL(Astro.url.pathname, SITE.url).toString();
         return next;
       }
 
+      function resolveRouteLabel(url: URL, source?: Element | null): string {
+        if (source instanceof HTMLElement && source.dataset.routeLabel) {
+          return source.dataset.routeLabel.toUpperCase();
+        }
+        const path = url.pathname.replace(/\/+$/, '') || '/';
+        if (path === '/') return 'HOME';
+        if (path === '/profile') return 'PROFILE';
+        if (path === '/profile/competitions') return 'COMPETITIONS & CERTS';
+        if (path === '/profile/organization') return 'ORGANIZATIONS';
+        if (path === '/project') return 'PROJECTS';
+        if (path === '/persona') return 'PERSONA';
+        if (path === '/cv') return 'CURRICULUM VITAE';
+        if (path.startsWith('/project/')) {
+          return path.replace('/project/', '').toUpperCase();
+        }
+        if (path.startsWith('/profile/certificates/')) {
+          const slug = path.replace('/profile/certificates/', '').replace(/-/g, ' ').toUpperCase();
+          return `CERT // ${slug}`;
+        }
+        const text = source?.textContent?.replace(/\s+/g, ' ').trim();
+        return text ? text.slice(0, 28).toUpperCase() : 'DESTINATION';
+      }
+
+      function resetCursorHover() {
+        const cursor = document.getElementById('custom-cursor');
+        cursor?.classList.remove('hover');
+      }
+
+      function hideTooltip() {
+        const tip = document.getElementById('brutalist-tooltip');
+        if (tip) {
+          tip.classList.remove('visible');
+          tip.setAttribute('aria-hidden', 'true');
+        }
+      }
+
+      function resetCurtainImmediate() {
+        const curtain = document.getElementById('route-curtain');
+        if (!curtain) return;
+        if (curtainResetTimer !== null) {
+          window.clearTimeout(curtainResetTimer);
+          curtainResetTimer = null;
+        }
+        curtain.classList.remove('is-entering', 'is-holding', 'is-leaving');
+      }
+
+      function updateScrollProgress() {
+        const bar = document.getElementById('scroll-progress-bar');
+        if (!bar) return;
+        const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+        const progress = maxScroll > 0 ? Math.min(1, Math.max(0, window.scrollY / maxScroll)) : 0;
+        bar.style.transform = `scaleX(${progress.toFixed(4)})`;
+      }
+
+      function initScrollProgressOnce() {
+        if (scrollProgressBound) return;
+        scrollProgressBound = true;
+        let rafPending = false;
+        const schedule = () => {
+          if (rafPending) return;
+          rafPending = true;
+          window.requestAnimationFrame(() => {
+            rafPending = false;
+            updateScrollProgress();
+          });
+        };
+        window.addEventListener('scroll', schedule, { passive: true });
+        window.addEventListener('resize', schedule, { passive: true });
+      }
+
       function initCursorOnce() {
-        if ((window as unknown as { __aoCursorReady?: boolean }).__aoCursorReady) return;
-        (window as unknown as { __aoCursorReady?: boolean }).__aoCursorReady = true;
+        const w = window as unknown as { __aoCursorReady?: boolean };
+        if (w.__aoCursorReady) return;
+        w.__aoCursorReady = true;
 
         const cursor = document.getElementById('custom-cursor');
         const prefersFine = window.matchMedia('(pointer: fine) and (hover: hover)').matches;
         const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
         if (!cursor || !prefersFine || reduced) return;
 
-        let targetX = -100;
-        let targetY = -100;
+        document.documentElement.classList.add('ao-cursor-enabled');
+        promoteCursorTopLayer();
+
+        let targetX = -120;
+        let targetY = -120;
         let rafPending = false;
         let hasMoved = false;
 
@@ -129,15 +299,25 @@ const canonicalUrl = new URL(Astro.url.pathname, SITE.url).toString();
           cursor.style.transform = `translate3d(${targetX}px, ${targetY}px, 0) translate(-50%, -50%)`;
         };
 
+        const hideCursor = () => {
+          cursor.classList.remove('active', 'hover');
+          hasMoved = false;
+          lastPointerX = -1;
+          lastPointerY = -1;
+        };
+
         window.addEventListener(
           'pointermove',
           (e: PointerEvent) => {
             if (e.pointerType !== 'mouse') return;
             targetX = e.clientX;
             targetY = e.clientY;
+            lastPointerX = e.clientX;
+            lastPointerY = e.clientY;
             if (!hasMoved) {
               hasMoved = true;
               cursor.classList.add('active');
+              promoteCursorTopLayer();
             }
             if (!rafPending) {
               rafPending = true;
@@ -150,27 +330,465 @@ const canonicalUrl = new URL(Astro.url.pathname, SITE.url).toString();
         document.addEventListener('pointerover', (e) => {
           const el = e.target as HTMLElement | null;
           if (!el) return;
-          if (el.closest('a, button, [role="button"], input, .card')) {
+          if (el.closest(CURSOR_HOVER_SELECTOR)) {
             cursor.classList.add('hover');
           } else {
             cursor.classList.remove('hover');
           }
         });
 
-        document.addEventListener('mouseleave', () => {
-          cursor.classList.remove('active');
-          hasMoved = false;
+        document.addEventListener('mouseleave', hideCursor);
+        window.addEventListener('blur', hideCursor);
+        document.addEventListener('visibilitychange', () => {
+          if (document.hidden) hideCursor();
         });
+      }
+
+      function initCurtainTransitionsOnce() {
+        const w = window as unknown as { __aoCurtainReady?: boolean };
+        if (w.__aoCurtainReady) return;
+        w.__aoCurtainReady = true;
+
+        document.addEventListener('astro:before-preparation', (rawEvent) => {
+          resetCursorHover();
+          hideTooltip();
+
+          const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+          if (reduced) return;
+
+          const event = rawEvent as PreparationEventLike;
+          if (
+            event.from &&
+            event.to &&
+            event.from.pathname === event.to.pathname &&
+            event.from.search === event.to.search
+          ) {
+            return;
+          }
+
+          const curtain = document.getElementById('route-curtain');
+          const label = document.getElementById('route-curtain-label');
+          if (!curtain) return;
+
+          const myToken = ++sweepToken;
+          if (curtainResetTimer !== null) {
+            window.clearTimeout(curtainResetTimer);
+            curtainResetTimer = null;
+          }
+
+          if (label) {
+            label.textContent = `ROUTING TO ${resolveRouteLabel(event.to, event.sourceElement)} //`;
+          }
+
+          curtain.classList.remove('is-leaving', 'is-holding', 'is-entering');
+          void curtain.offsetWidth;
+          curtain.classList.add('is-entering');
+
+          const origLoader = event.loader;
+          event.loader = async () => {
+            const minSweep = new Promise<void>((resolve) => {
+              window.setTimeout(resolve, 315);
+            });
+            try {
+              await Promise.all([origLoader(), minSweep]);
+            } catch {
+              if (myToken === sweepToken) resetCurtainImmediate();
+              return;
+            }
+            if (event.defaultPrevented && myToken === sweepToken) {
+              resetCurtainImmediate();
+              return;
+            }
+            if (!event.signal.aborted && myToken === sweepToken) {
+              curtain.classList.remove('is-entering');
+              curtain.classList.add('is-holding');
+            }
+          };
+
+          event.signal.addEventListener(
+            'abort',
+            () => {
+              queueMicrotask(() => {
+                if (myToken === sweepToken) {
+                  resetCurtainImmediate();
+                }
+              });
+            },
+            { once: true },
+          );
+        });
+
+        document.addEventListener('astro:after-swap', () => {
+          resetCursorHover();
+          hideTooltip();
+        });
+
+        window.addEventListener('pageshow', (e) => {
+          if (e.persisted) resetCurtainImmediate();
+        });
+      }
+
+      function setupHeroChoreography(signal: AbortSignal, reducedMotion: boolean, curtainDelayMs = 0) {
+        const heroBand = document.querySelector<HTMLElement>('.hero-band');
+        if (!heroBand) return;
+
+        const heroPhoto = heroBand.querySelector('.hero-hidden-photo');
+        const heroLogo = heroBand.querySelector<HTMLElement>('.hero-logo-trigger');
+        const typewriterEl = heroBand.querySelector<HTMLElement>('#typewriter');
+        const fullSubtitle = typewriterEl?.dataset.text ?? typewriterEl?.textContent ?? '';
+
+        if (heroPhoto && heroLogo) {
+          heroLogo.addEventListener(
+            'click',
+            () => {
+              const isPeeking = document.body.classList.toggle('cutout-peek');
+              if (!isPeeking) document.body.classList.remove('intro-active');
+              heroLogo.classList.remove('logo-twitch');
+              void heroLogo.offsetWidth;
+              heroLogo.classList.add('logo-twitch');
+            },
+            { signal },
+          );
+        }
+
+        const runEntrance = () => {
+          if (signal.aborted) return;
+          heroBand.classList.add('hero-entered');
+
+          if (typewriterEl && fullSubtitle) {
+            if (reducedMotion) {
+              typewriterEl.textContent = fullSubtitle;
+              typewriterEl.classList.remove('is-typing');
+            } else {
+              typewriterEl.textContent = '';
+              typewriterEl.classList.add('is-typing');
+              let i = 0;
+              const typeTick = () => {
+                if (signal.aborted) return;
+                if (i < fullSubtitle.length) {
+                  typewriterEl.textContent += fullSubtitle.charAt(i);
+                  i++;
+                  heroTimers.push(window.setTimeout(typeTick, 24));
+                } else {
+                  heroTimers.push(
+                    window.setTimeout(() => {
+                      typewriterEl.classList.remove('is-typing');
+                    }, 520),
+                  );
+                }
+              };
+              heroTimers.push(window.setTimeout(typeTick, 120));
+            }
+          }
+
+          if (heroPhoto && heroLogo && !reducedMotion) {
+            const tShow = window.setTimeout(() => {
+              if (signal.aborted) return;
+              document.body.classList.add('intro-active');
+              const tHide = window.setTimeout(() => {
+                if (signal.aborted) return;
+                document.body.classList.remove('intro-active');
+                const tTwitch = window.setTimeout(() => {
+                  if (signal.aborted) return;
+                  heroLogo.classList.add('logo-twitch');
+                  const tClear = window.setTimeout(() => {
+                    heroLogo.classList.remove('logo-twitch');
+                  }, 560);
+                  heroTimers.push(tClear);
+                }, 320);
+                heroTimers.push(tTwitch);
+              }, 1000);
+              heroTimers.push(tHide);
+            }, 340);
+            heroTimers.push(tShow);
+          }
+        };
+
+        const bootDone = (window as unknown as { __aoBootDone?: boolean }).__aoBootDone;
+        if (bootDone === false && !reducedMotion) {
+          let triggered = false;
+          const onReady = () => {
+            if (triggered || signal.aborted) return;
+            triggered = true;
+            runEntrance();
+          };
+          window.addEventListener('ao:boot-complete', onReady, { once: true, signal });
+          heroTimers.push(window.setTimeout(onReady, 1650));
+        } else if (curtainDelayMs > 0 && !reducedMotion) {
+          heroTimers.push(window.setTimeout(runEntrance, curtainDelayMs));
+        } else {
+          runEntrance();
+        }
+      }
+
+      function setupScrollChoreography(signal: AbortSignal, reducedMotion: boolean) {
+        const REVEAL_SELECTOR = '[data-reveal], [data-band-anim], [data-diagram-box], [data-radar-root]';
+        const reveals = Array.from(document.querySelectorAll<HTMLElement>('[data-reveal]'));
+        const bands = Array.from(document.querySelectorAll<HTMLElement>('[data-band-anim]'));
+        const diagrams = Array.from(document.querySelectorAll<HTMLElement>('[data-diagram-box]'));
+        const radars = Array.from(document.querySelectorAll<HTMLElement>('[data-radar-root]'));
+
+        const targets = Array.from(new Set<HTMLElement>([...reveals, ...bands, ...diagrams, ...radars]));
+        if (targets.length === 0) return;
+
+        const pending = new Set<HTMLElement>(targets);
+        let observer: IntersectionObserver | null = null;
+        let started = false;
+
+        const revealItem = (el: HTMLElement, immediate = false) => {
+          if (immediate) {
+            el.classList.add('is-reveal-immediate');
+          }
+          if (el.hasAttribute('data-reveal')) el.setAttribute('data-reveal', 'visible');
+          if (el.hasAttribute('data-band-anim')) el.setAttribute('data-band-anim', 'visible');
+          if (el.hasAttribute('data-diagram-box') || el.hasAttribute('data-radar-root')) {
+            el.classList.add('is-visible');
+          }
+          pending.delete(el);
+          observer?.unobserve(el);
+        };
+
+        const revealEnclosing = (el: Element | null, immediate = false) => {
+          let current = el?.closest<HTMLElement>(REVEAL_SELECTOR) ?? null;
+          while (current) {
+            revealItem(current, immediate);
+            current = current.parentElement?.closest<HTMLElement>(REVEAL_SELECTOR) ?? null;
+          }
+        };
+
+        const sweepInView = () => {
+          if (signal.aborted || pending.size === 0) return;
+          const foldLimit = window.innerHeight + 120;
+          for (const el of Array.from(pending)) {
+            if (!el.isConnected) {
+              pending.delete(el);
+              continue;
+            }
+            if (el.getBoundingClientRect().top <= foldLimit) {
+              revealItem(el);
+            }
+          }
+        };
+
+        const revealHashString = (rawHash: string) => {
+          if (!rawHash || rawHash.length <= 1) return;
+          let targetId = rawHash.slice(1);
+          try {
+            targetId = decodeURIComponent(targetId);
+          } catch {
+            /* Keep raw fragment if malformed */
+          }
+          const targetEl = document.getElementById(targetId);
+          if (!targetEl) return;
+          revealEnclosing(targetEl, true);
+          if (targetEl.id !== 'main-content') {
+            targetEl.querySelectorAll<HTMLElement>(REVEAL_SELECTOR).forEach((descendant) => {
+              revealItem(descendant, true);
+            });
+          }
+          window.requestAnimationFrame(sweepInView);
+        };
+
+        if (reducedMotion || typeof IntersectionObserver === 'undefined') {
+          targets.forEach((el) => revealItem(el, true));
+          return;
+        }
+
+        observer = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((entry) => {
+              if (entry.isIntersecting && entry.target instanceof HTMLElement) {
+                revealItem(entry.target);
+              }
+            });
+          },
+          { threshold: 0.04, rootMargin: '120px 0px' },
+        );
+
+        let scrollRafPending = false;
+        const scheduleScrollSweep = () => {
+          if (!started || scrollRafPending || pending.size === 0 || signal.aborted) return;
+          scrollRafPending = true;
+          window.requestAnimationFrame(() => {
+            scrollRafPending = false;
+            sweepInView();
+          });
+        };
+
+        window.addEventListener('scroll', scheduleScrollSweep, { passive: true, signal });
+        window.addEventListener('resize', scheduleScrollSweep, { passive: true, signal });
+
+        document.addEventListener(
+          'focusin',
+          (e) => {
+            if (e.target instanceof Element) {
+              revealEnclosing(e.target, true);
+              scheduleScrollSweep();
+            }
+          },
+          { signal },
+        );
+
+        window.addEventListener('hashchange', () => revealHashString(window.location.hash), { signal });
+        window.addEventListener('popstate', () => revealHashString(window.location.hash), { signal });
+
+        document.addEventListener(
+          'click',
+          (e) => {
+            const anchor = (e.target as Element | null)?.closest<HTMLAnchorElement>('a[href*="#"]');
+            if (!anchor) return;
+            try {
+              const dest = new URL(anchor.href, window.location.href);
+              if (
+                dest.origin === window.location.origin &&
+                dest.pathname === window.location.pathname &&
+                dest.search === window.location.search &&
+                dest.hash.length > 1
+              ) {
+                revealHashString(dest.hash);
+              }
+            } catch {
+              /* Ignore malformed URLs */
+            }
+          },
+          { signal },
+        );
+
+        const activateObserver = () => {
+          if (started || signal.aborted) return;
+          started = true;
+          revealHashString(window.location.hash);
+          if (document.activeElement instanceof Element) {
+            revealEnclosing(document.activeElement, true);
+          }
+          sweepInView();
+          pending.forEach((el) => observer?.observe(el));
+          window.requestAnimationFrame(sweepInView);
+        };
+
+        const bootDone = (window as unknown as { __aoBootDone?: boolean }).__aoBootDone;
+        const foldLimitInitial = window.innerHeight + 120;
+        targets.forEach((el) => {
+          if (el.getBoundingClientRect().top > foldLimitInitial || bootDone === false) {
+            if (el.hasAttribute('data-reveal')) el.setAttribute('data-reveal', 'primed');
+            if (el.hasAttribute('data-band-anim')) el.setAttribute('data-band-anim', 'primed');
+          }
+        });
+
+        if (bootDone === false) {
+          window.addEventListener('ao:boot-complete', activateObserver, { once: true, signal });
+          const fallbackTimer = window.setTimeout(activateObserver, 1850);
+          signal.addEventListener('abort', () => window.clearTimeout(fallbackTimer), { once: true });
+        } else {
+          activateObserver();
+        }
+
+        signal.addEventListener(
+          'abort',
+          () => {
+            observer?.disconnect();
+            observer = null;
+          },
+          { once: true },
+        );
+      }
+
+      function setupTooltips(signal: AbortSignal) {
+        const tip = document.getElementById('brutalist-tooltip');
+        if (!tip) return;
+        const prefersFine = window.matchMedia('(pointer: fine) and (hover: hover)').matches;
+        if (!prefersFine) return;
+
+        const positionTip = (x: number, y: number) => {
+          const offset = 16;
+          const rect = tip.getBoundingClientRect();
+          const maxLeft = Math.max(12, window.innerWidth - rect.width - 16);
+          const maxTop = Math.max(12, window.innerHeight - rect.height - 16);
+          const left = Math.min(x + offset, maxLeft);
+          const top = Math.min(y + offset, maxTop);
+          tip.style.left = `${left}px`;
+          tip.style.top = `${top}px`;
+        };
+
+        document.addEventListener(
+          'pointerover',
+          (e) => {
+            const target = (e.target as HTMLElement | null)?.closest<HTMLElement>('[data-tooltip]');
+            const text = target?.getAttribute('data-tooltip');
+            if (target && text) {
+              tip.textContent = text;
+              tip.classList.add('visible');
+              tip.setAttribute('aria-hidden', 'false');
+              if (e instanceof PointerEvent) positionTip(e.clientX, e.clientY);
+            } else {
+              hideTooltip();
+            }
+          },
+          { signal },
+        );
+
+        document.addEventListener(
+          'pointermove',
+          (e: PointerEvent) => {
+            if (tip.classList.contains('visible')) {
+              positionTip(e.clientX, e.clientY);
+            }
+          },
+          { signal, passive: true },
+        );
+
+        document.addEventListener(
+          'pointerout',
+          (e) => {
+            const rel = e.relatedTarget as HTMLElement | null;
+            if (!rel || !rel.closest('[data-tooltip]')) {
+              hideTooltip();
+            }
+          },
+          { signal },
+        );
       }
 
       function setupPage() {
         if (pageAbortController) pageAbortController.abort();
         clearHeroTimers();
+        resetCursorHover();
+        hideTooltip();
 
         pageAbortController = new AbortController();
         const { signal } = pageAbortController;
+        const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+        const syncStateFn = (window as unknown as { __aoSyncDocumentState?: () => void }).__aoSyncDocumentState;
+        syncStateFn?.();
         initCursorOnce();
+        promoteCursorTopLayer();
+        window.requestAnimationFrame(syncCursorHoverAtPointer);
+        initCurtainTransitionsOnce();
+        initScrollProgressOnce();
+        updateScrollProgress();
+
+        // Release Hydrangea route curtain smoothly after page swap completes
+        const curtain = document.getElementById('route-curtain');
+        const curtainWasActive = Boolean(
+          curtain &&
+            (curtain.classList.contains('is-entering') || curtain.classList.contains('is-holding')),
+        );
+        if (curtain && curtainWasActive) {
+          const myToken = sweepToken;
+          window.requestAnimationFrame(() => {
+            window.requestAnimationFrame(() => {
+              if (myToken !== sweepToken) return;
+              curtain.classList.remove('is-entering', 'is-holding');
+              curtain.classList.add('is-leaving');
+              curtainResetTimer = window.setTimeout(() => {
+                if (myToken === sweepToken) {
+                  curtain.classList.remove('is-leaving');
+                }
+              }, 340);
+            });
+          });
+        }
 
         // Theme toggle
         const themeBtn = document.getElementById('theme-toggle');
@@ -236,6 +854,7 @@ const canonicalUrl = new URL(Astro.url.pathname, SITE.url).toString();
           if (!cmdDialog) return;
           if (!cmdDialog.open) {
             cmdDialog.showModal();
+            promoteCursorTopLayer();
           }
           if (cmdInput) {
             cmdInput.value = '';
@@ -389,7 +1008,10 @@ const canonicalUrl = new URL(Astro.url.pathname, SITE.url).toString();
           lbImg.removeAttribute('src');
           lbImg.alt = title || 'Preview';
 
-          if (!lbDialog.open) lbDialog.showModal();
+          if (!lbDialog.open) {
+            lbDialog.showModal();
+            promoteCursorTopLayer();
+          }
 
           const loader = new Image();
           loader.onload = () => {
@@ -526,42 +1148,15 @@ const canonicalUrl = new URL(Astro.url.pathname, SITE.url).toString();
           });
         });
 
-        // Hero Cutout Intro Sequence (SSR role title stays complete on first paint)
-        const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        const heroPhoto = document.querySelector('.hero-hidden-photo');
-        const heroLogo = document.querySelector('.hero-logo-trigger');
-        if (heroPhoto && heroLogo) {
-          heroLogo.addEventListener(
-            'click',
-            () => {
-              document.body.classList.toggle('intro-active');
-              heroLogo.classList.remove('logo-twitch');
-              void (heroLogo as HTMLElement).offsetWidth;
-              heroLogo.classList.add('logo-twitch');
-            },
-            { signal },
-          );
-
-          if (!reducedMotion) {
-            document.body.classList.add('intro-active');
-            const t1 = window.setTimeout(() => {
-              document.body.classList.remove('intro-active');
-              const t2 = window.setTimeout(() => {
-                heroLogo.classList.add('logo-twitch');
-                const t3 = window.setTimeout(() => {
-                  heroLogo.classList.remove('logo-twitch');
-                }, 550);
-                heroTimers.push(t3);
-              }, 320);
-              heroTimers.push(t2);
-            }, 950);
-            heroTimers.push(t1);
-          }
-        }
+        setupHeroChoreography(signal, reducedMotion, curtainWasActive ? 230 : 0);
+        setupScrollChoreography(signal, reducedMotion);
+        setupTooltips(signal);
       }
 
       document.addEventListener('astro:before-swap', () => {
         clearHeroTimers();
+        resetCursorHover();
+        hideTooltip();
         if (pageAbortController) pageAbortController.abort();
       });
 
