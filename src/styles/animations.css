@@ -1,0 +1,190 @@
+/* Custom Cursor (Fine Pointers Only, GPU translate3d) */
+.custom-cursor {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 20px;
+  height: 20px;
+  border: 2px solid var(--accent-primary);
+  pointer-events: none;
+  z-index: 9999;
+  opacity: 0;
+  transform: translate3d(-100px, -100px, 0) translate(-50%, -50%);
+  transition: width 0.16s ease, height 0.16s ease, background-color 0.16s ease,
+    opacity 0.16s ease;
+}
+
+.custom-cursor.active {
+  opacity: 1;
+}
+
+.custom-cursor.hover {
+  width: 36px;
+  height: 36px;
+  background-color: color-mix(in srgb, var(--accent-primary) 26%, transparent);
+}
+
+@media (pointer: coarse), (hover: none), (prefers-reduced-motion: reduce) {
+  .custom-cursor {
+    display: none !important;
+  }
+}
+
+/* AO Brand Logo Invert in Dark Mode */
+:root .ao-logo-svg,
+[data-theme="dark"] .ao-logo-svg {
+  color: #ffffff;
+}
+
+[data-theme="light"] .ao-logo-svg {
+  color: #000000;
+}
+
+/* Non-Blocking <450ms Top Telemetry Stripe (First Visit Only) */
+.boot-stripe {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background-color: var(--accent-primary);
+  transform-origin: left center;
+  z-index: 200;
+  pointer-events: none;
+  animation: telemetrySweep 420ms var(--ease-architect) forwards;
+}
+
+.boot-stripe.done {
+  display: none;
+}
+
+@keyframes telemetrySweep {
+  0% {
+    transform: scaleX(0);
+    opacity: 1;
+  }
+  70% {
+    transform: scaleX(1);
+    opacity: 1;
+  }
+  100% {
+    transform: scaleX(1);
+    opacity: 0;
+  }
+}
+
+/* Hero Photo Cutout Easter Egg (Wide Desktop Only, Contained Inside Hero Section) */
+.hero-hidden-photo {
+  position: absolute;
+  bottom: 0;
+  right: var(--space-4);
+  width: auto;
+  height: clamp(260px, 44vh, 390px);
+  object-fit: contain;
+  object-position: bottom right;
+  transform-origin: bottom right;
+  opacity: 0;
+  transform: translate3d(14px, 0, 0);
+  pointer-events: none;
+  z-index: 5;
+  transition: transform 0.55s var(--ease-architect), opacity 0.45s ease;
+  filter: grayscale(100%) contrast(118%) drop-shadow(-8px 0px 0px var(--text-primary));
+}
+
+.hero-logo-trigger:hover ~ .hero-hidden-photo,
+.hero-logo-trigger:focus-visible ~ .hero-hidden-photo,
+body.intro-active .hero-hidden-photo {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+@media (max-width: 1179px) {
+  .hero-hidden-photo {
+    display: none;
+  }
+}
+
+.glitch-hover {
+  transition: transform 0.2s ease, filter 0.2s ease;
+}
+
+.glitch-hover:hover,
+.glitch-hover:focus-visible {
+  transform: translate(-4px, -4px);
+  filter: drop-shadow(4px 4px 0px var(--accent-primary));
+}
+
+.logo-twitch {
+  animation: logoTwitchMove 0.45s steps(4) forwards;
+}
+
+.logo-twitch .ao-logo-svg {
+  color: var(--accent-primary) !important;
+}
+
+@keyframes logoTwitchMove {
+  0% {
+    transform: translate3d(0, 0, 0) scale(1) rotate(0);
+  }
+  20% {
+    transform: translate3d(-10px, -8px, 0) scale(1.18) rotate(-8deg);
+  }
+  45% {
+    transform: translate3d(10px, 8px, 0) scale(1.12) rotate(6deg);
+  }
+  70% {
+    transform: translate3d(-6px, 6px, 0) scale(1.06) rotate(-3deg);
+  }
+  100% {
+    transform: translate3d(0, 0, 0) scale(1) rotate(0);
+  }
+}
+
+/* Astro ClientRouter View Transitions */
+::view-transition-old(root) {
+  animation: vtFadeOut 160ms ease forwards;
+}
+
+::view-transition-new(root) {
+  animation: vtFadeIn 200ms var(--ease-architect) forwards;
+}
+
+@keyframes vtFadeOut {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes vtFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .boot-stripe,
+  .logo-twitch {
+    animation: none !important;
+  }
+
+  .hero-hidden-photo,
+  .glitch-hover,
+  .card,
+  .btn,
+  .nav-link::after {
+    transition-duration: 0.05s !important;
+  }
+
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation: none !important;
+  }
+}
