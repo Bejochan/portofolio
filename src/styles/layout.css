@@ -2,7 +2,26 @@
   width: 100%;
   max-width: var(--container-max);
   margin: 0 auto;
-  padding-inline: var(--space-6);
+  padding-inline: clamp(1.25rem, 3vw, 3rem);
+}
+
+.section-band {
+  width: 100%;
+  position: relative;
+  border-top: 2px solid var(--border-strong);
+}
+
+.page-header-band {
+  width: 100%;
+  position: relative;
+  border-bottom: 2px solid var(--border-strong);
+  padding-block: var(--space-8) var(--space-6);
+}
+
+.hero-band {
+  width: 100%;
+  position: relative;
+  overflow: clip;
 }
 
 .section {
@@ -150,6 +169,10 @@
     padding-block: var(--space-8);
   }
 
+  .page-header-band {
+    padding-block: var(--space-6) var(--space-4);
+  }
+
   .leisure-grid {
     gap: var(--space-3);
   }
@@ -274,6 +297,12 @@
   border-bottom: 2px solid var(--border-strong);
   padding-bottom: var(--space-4);
   margin-bottom: var(--space-8);
+}
+
+.page-header--band {
+  border-bottom: none;
+  padding-bottom: 0;
+  margin-bottom: 0;
 }
 
 .page-title {
