@@ -1,0 +1,31 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Icon from '../components/Icon.astro';
+---
+
+<BaseLayout
+  title="404 | Destination Not Found | Adnan Oktar"
+  description="Requested route was not found on adnanoktar.vercel.app."
+>
+  <section class="container section">
+    <div class="card-static stack-md" style="max-width: 680px; margin-inline: auto;">
+      <h1 class="font-display" style="font-size: clamp(2rem, 5vw, 3rem);">
+        Page Not Found
+      </h1>
+      <p class="project-domain">HTTP 404 | Route Unresolved</p>
+      <p class="text-secondary">
+        The requested route does not exist or moved during the portfolio architecture upgrade. Use the direct destinations below or open Quick Jump.
+      </p>
+      <div class="cluster">
+        <a href="/" class="btn btn-primary">Return Home</a>
+        <a href="/project/" class="btn btn-outline">View Projects</a>
+        <a href="/profile/" class="btn btn-outline">View Profile</a>
+        <a href="/cv/" class="btn btn-outline">Open CV</a>
+        <button type="button" class="btn btn-outline" data-open-command>
+          <Icon name="search" size={16} />
+          <span>Quick Jump</span>
+        </button>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

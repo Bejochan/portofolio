@@ -1,0 +1,183 @@
+---
+import { Image } from 'astro:assets';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import AoLogo from '../components/AoLogo.astro';
+import Icon from '../components/Icon.astro';
+import { SITE } from '../data/site';
+import { PROJECTS } from '../data/projects';
+import heroCutout from '../assets/portraits/Hero_Photo_Cutout.webp';
+
+const leadProject = PROJECTS[0];
+const siblingProjects = PROJECTS.slice(1);
+---
+
+<BaseLayout
+  title="Adnan Oktar | Applied AI & Data Systems Engineer"
+  description="Portfolio of Adnan Oktar, Applied Data Science undergraduate at PENS. Production systems across ~18 ms CLIP+FAISS retrieval, 6-tier Gemini failover, Chronos-Bolt forecasting, and automated SQL data pipelines."
+  activeSection="home"
+>
+  <section class="container hero-section">
+    <button
+      type="button"
+      class="glitch-hover hero-logo-trigger hero-brand-logo"
+      aria-label="Toggle Adnan Oktar portrait cutout preview"
+    >
+      <AoLogo />
+    </button>
+
+    <Image
+      src={heroCutout}
+      alt="Adnan Oktar monochrome portrait cutout"
+      width={450}
+      height={801}
+      format="webp"
+      loading="eager"
+      decoding="sync"
+      class="hero-hidden-photo"
+    />
+
+    <h1 class="font-display hero-title">{SITE.name}</h1>
+
+    <p class="hero-subtitle">{SITE.roleTitle}</p>
+
+    <p class="hero-summary">{SITE.heroSummary}</p>
+
+    <div class="hero-cta-row">
+      <a href="/project/" class="btn btn-primary btn-hero">VIEW PROJECTS</a>
+      <a href="/cv/" class="btn btn-outline btn-hero" title="View & Download CV">
+        <Icon name="document" size={20} />
+        <span>VIEW CV</span>
+      </a>
+      <a
+        href={SITE.linkedin}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="btn btn-outline btn-hero-icon"
+        aria-label="LinkedIn Profile"
+        title="LinkedIn Profile"
+      >
+        <Icon name="linkedin" size={24} />
+      </a>
+      <a
+        href={SITE.github}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="btn btn-outline btn-hero-icon"
+        aria-label="GitHub Profile"
+        title="GitHub Profile"
+      >
+        <Icon name="github" size={24} />
+      </a>
+      <a
+        href={`mailto:${SITE.email}`}
+        class="btn btn-outline btn-hero-icon"
+        aria-label="Send Email to adnanoktar.ds@gmail.com"
+        title="Send Email"
+      >
+        <Icon name="email" size={24} />
+      </a>
+    </div>
+  </section>
+
+  <section class="container section" aria-labelledby="flagship-heading" style="border-top: 2px solid var(--border-strong);">
+    <div class="cluster-between" style="margin-bottom: var(--space-6);">
+      <div>
+        <h2 id="flagship-heading" class="font-display" style="font-size: clamp(1.5rem, 3vw, 2.25rem);">
+          Selected Production Systems
+        </h2>
+        <p class="font-mono text-secondary" style="font-size: 0.875rem; margin-top: 0.35rem;">
+          4 deployed end-to-end applications built for verifiable latency, failover resilience, and clean data ingestion.
+        </p>
+      </div>
+      <a href="/project/" class="btn btn-outline btn-sm">
+        <span>All Case Studies</span>
+        <Icon name="arrow-right" size={16} />
+      </a>
+    </div>
+
+    <article class="card" style="margin-bottom: var(--space-6);">
+      <div class="lead-project-grid">
+        <div class="img-frame">
+          <Image
+            src={leadProject.screenshots[0].src}
+            alt={leadProject.screenshots[0].alt}
+            width={720}
+            height={405}
+            format="webp"
+            loading="eager"
+            decoding="sync"
+          />
+        </div>
+        <div class="stack-sm">
+          <h3 class="font-display" style="font-size: clamp(1.4rem, 2.5vw, 1.85rem);">
+            {leadProject.title}
+          </h3>
+          <span class="project-domain">{leadProject.domain}</span>
+          <p class="font-mono text-primary" style="font-size: 0.85rem;">
+            {leadProject.heroProofMetric}
+          </p>
+          <p class="text-secondary" style="font-size: 0.95rem;">
+            {leadProject.summary}
+          </p>
+          <div class="cluster">
+            {leadProject.badges.slice(0, 4).map((tag) => <span class="badge">{tag}</span>)}
+          </div>
+          <div class="cluster" style="margin-top: var(--space-2);">
+            <a href={`/project/${leadProject.slug}/`} class="btn btn-primary btn-sm">
+              <span>Inspect Case Study</span>
+              <Icon name="arrow-right" size={15} />
+            </a>
+            <a
+              href={leadProject.links[0].href}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn btn-outline btn-sm"
+            >
+              <span>Live App</span>
+              <Icon name="external" size={15} />
+            </a>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <div class="grid-3">
+      {
+        siblingProjects.map((project) => (
+          <article class="card stack-sm" style="justify-content: space-between;">
+            <div class="stack-xs">
+              <h3 class="font-display" style="font-size: 1.25rem;">{project.shortTitle}</h3>
+              <span class="project-domain">{project.domain}</span>
+              <p class="font-mono text-primary" style="font-size: 0.78rem;">
+                {project.heroProofMetric}
+              </p>
+              <p class="text-secondary" style="font-size: 0.92rem; margin-top: 0.25rem;">
+                {project.summary}
+              </p>
+            </div>
+            <div class="stack-sm">
+              <div class="cluster">
+                {project.badges.slice(0, 3).map((tag) => <span class="badge badge--compact">{tag}</span>)}
+              </div>
+              <div class="cluster">
+                <a href={`/project/${project.slug}/`} class="btn btn-primary btn-sm">
+                  <span>Details</span>
+                  <Icon name="arrow-right" size={14} />
+                </a>
+                <a
+                  href={project.links[0].href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="btn btn-outline btn-sm"
+                >
+                  <span>Live</span>
+                  <Icon name="external" size={14} />
+                </a>
+              </div>
+            </div>
+          </article>
+        ))
+      }
+    </div>
+  </section>
+</BaseLayout>

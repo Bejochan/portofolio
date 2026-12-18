@@ -1,0 +1,57 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Icon from '../../components/Icon.astro';
+import { ORGANIZATIONS } from '../../data/records';
+---
+
+<BaseLayout
+  title="Adnan Oktar | Organization & Leadership"
+  description="Verified organizational leadership and technical committee records of Adnan Oktar at PENS and HIMIT."
+  activeSection="profile"
+>
+  <section class="container section">
+    <a href="/profile/" class="back-link">
+      <Icon name="arrow-left" size={16} />
+      <span>Back to Profile</span>
+    </a>
+
+    <div class="page-header">
+      <h1 class="font-display page-title">ORGANIZATION &amp; LEADERSHIP</h1>
+      <p class="font-mono text-secondary">
+        Complete archive of operational leadership, election governance, and campus committee records.
+      </p>
+    </div>
+
+    <div class="record-list">
+      {
+        ORGANIZATIONS.map((item) => (
+          <article class="card record-row">
+            <button
+              type="button"
+              class="record-thumb"
+              data-lightbox-src={item.images[0].src}
+              data-lightbox-title={item.cardTitle}
+              data-lightbox-caption={item.subtitle}
+              data-lightbox-external={item.originalUrl}
+              aria-label={`Zoom preview of ${item.cardTitle}`}
+            >
+              <img src={item.images[0].src} alt={item.images[0].alt} loading="lazy" />
+            </button>
+
+            <div class="stack-xs" style="flex: 1 1 auto;">
+              <h2 class="font-display" style="font-size: 1.3rem;">{item.cardTitle}</h2>
+              <p class="font-mono text-secondary" style="font-size: 0.85rem;">{item.subtitle}</p>
+              <p class="text-tertiary measure-prose" style="font-size: 0.94rem;">{item.description}</p>
+            </div>
+
+            <div class="record-actions">
+              <a href={`/profile/certificates/${item.slug}/`} class="btn btn-outline btn-sm">
+                <span>View Full</span>
+              </a>
+            </div>
+          </article>
+        ))
+      }
+    </div>
+  </section>
+</BaseLayout>

@@ -1,0 +1,138 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import Icon from '../../../components/Icon.astro';
+import { ALL_RECORDS, type CredentialRecord } from '../../../data/records';
+
+export function getStaticPaths() {
+  return ALL_RECORDS.map((record) => ({
+    params: { slug: record.slug },
+    props: { record },
+  }));
+}
+
+interface Props {
+  record: CredentialRecord;
+}
+
+const { record } = Astro.props;
+
+const categoryLabel =
+  record.category === 'competition'
+    ? 'COMPETITION RECORD'
+    : record.category === 'organization'
+      ? 'ORGANIZATION RECORD'
+      : record.category === 'language'
+        ? 'LANGUAGE CREDENTIAL'
+        : 'PROFESSIONAL CERTIFICATION';
+---
+
+<BaseLayout
+  title={`${record.pageTitle} | Adnan Oktar`}
+  description={`${record.pageTitle} issued by ${record.issuer}. Verified portfolio credential record.`}
+  activeSection="profile"
+>
+  <section class="container section">
+    <a href={record.backHref} class="back-link">
+      <Icon name="arrow-left" size={16} />
+      <span>{record.backLabel}</span>
+    </a>
+
+    <div class="page-header">
+      <h1 class="font-display page-title">{record.cardTitle}</h1>
+      <p class="project-domain" style="margin-bottom: 0.35rem;">{categoryLabel}</p>
+      <p class="font-mono text-tertiary">{record.subtitle}</p>
+    </div>
+
+    <div class="split-sidebar">
+      <div class="stack-md">
+        {
+          record.images.map((img, idx) => (
+            <button
+              type="button"
+              class="zoom-trigger zoom-trigger--static"
+              data-lightbox-src={img.src}
+              data-lightbox-title={`${record.cardTitle}${record.images.length > 1 ? ` | Page ${idx + 1}` : ''}`}
+              data-lightbox-caption={record.subtitle}
+              data-lightbox-external={record.originalUrl}
+              aria-label={`Zoom inspect ${img.alt}`}
+            >
+              <img src={img.src} alt={img.alt} loading={idx === 0 ? 'eager' : 'lazy'} />
+              <span class="zoom-caption">
+                <span>
+                  {record.images.length > 1
+                    ? `Page ${idx + 1} of ${record.images.length} | Click to Zoom`
+                    : 'Click to Inspect Full Resolution'}
+                </span>
+                <Icon name="zoom" size={15} />
+              </span>
+            </button>
+          ))
+        }
+      </div>
+
+      <aside class="sticky-sidebar">
+        <div class="card-static stack-sm">
+          <h2 class="card-heading">ACTION PANEL</h2>
+          <p class="font-mono text-secondary" style="font-size: 0.85rem; line-height: 1.55;">
+            Issued by {record.issuer}. {record.description}
+          </p>
+
+          {
+            record.credentialId && (
+              <div
+                style="padding: 0.65rem 0.75rem; border: 1px solid var(--border-subtle); background: var(--bg-elevated);"
+              >
+                <p class="font-mono text-tertiary" style="font-size: 0.72rem; text-transform: uppercase;">
+                  {record.credentialLabel ?? 'Credential ID'}
+                </p>
+                <p class="font-mono text-primary" style="font-size: 0.82rem; font-weight: 700; word-break: break-all;">
+                  {record.credentialId}
+                </p>
+              </div>
+            )
+          }
+
+          {
+            record.verifyUrl && (
+              <a
+                href={record.verifyUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="btn btn-primary btn-full"
+              >
+                <Icon name="external" size={16} />
+                <span>Verify Online</span>
+              </a>
+            )
+          }
+
+          <a
+            href={record.originalUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            class:list={['btn', 'btn-full', record.verifyUrl ? 'btn-outline' : 'btn-primary']}
+          >
+            <Icon name="external" size={16} />
+            <span>{record.originalLabel}</span>
+          </a>
+
+          <div style="margin-top: 0.5rem; padding-top: 1rem; border-top: 2px dashed var(--border-subtle);">
+            <h3 class="font-mono text-secondary" style="font-size: 0.76rem; margin-bottom: 0.5rem; text-transform: uppercase;">
+              Document Verification
+            </h3>
+            <ul class="stack-xs font-mono text-secondary" style="list-style: none; font-size: 0.78rem;">
+              {
+                record.metadataChecks.map((check) => (
+                  <li class="cluster">
+                    <Icon name="check" size={15} class="status-ok" />
+                    <span>{check}</span>
+                  </li>
+                ))
+              }
+            </ul>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </section>
+</BaseLayout>

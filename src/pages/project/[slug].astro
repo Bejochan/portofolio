@@ -1,0 +1,153 @@
+---
+import { Image } from 'astro:assets';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Icon from '../../components/Icon.astro';
+import ProjectDiagram from '../../components/ProjectDiagram.astro';
+import BenchmarkTable from '../../components/BenchmarkTable.astro';
+import { PROJECTS, type ProjectEntry } from '../../data/projects';
+
+export function getStaticPaths() {
+  return PROJECTS.map((project) => ({
+    params: { slug: project.slug },
+    props: { project },
+  }));
+}
+
+interface Props {
+  project: ProjectEntry;
+}
+
+const { project } = Astro.props;
+---
+
+<BaseLayout
+  title={`Adnan Oktar | ${project.shortTitle}`}
+  description={project.summary}
+  activeSection="projects"
+>
+  <section class="container section">
+    <a href="/project/" class="back-link">
+      <Icon name="arrow-left" size={16} />
+      <span>Back to Projects</span>
+    </a>
+
+    <div class="page-header">
+      <h1 class="font-display page-title">{project.title}</h1>
+      <p class="project-domain" style="margin-bottom: 0.35rem;">{project.domain}</p>
+      <p class="font-mono text-secondary">{project.subtitle}</p>
+    </div>
+
+    <div class="grid-2" style="margin-bottom: var(--space-8);">
+      {
+        project.screenshots.map((shot, idx) => (
+          <button
+            type="button"
+            class="zoom-trigger zoom-trigger--fixed zoom-trigger--static"
+            data-lightbox-src={shot.src.src}
+            data-lightbox-title={`${project.shortTitle} | Figure ${idx + 1}`}
+            data-lightbox-caption={shot.caption}
+            data-lightbox-external={project.links[0].href}
+            aria-label={`Inspect ${project.shortTitle} screenshot ${idx + 1}: ${shot.caption}`}
+          >
+            <Image
+              src={shot.src}
+              alt={shot.alt}
+              width={720}
+              height={405}
+              format="webp"
+              loading={idx === 0 ? 'eager' : 'lazy'}
+            />
+            <span class="zoom-caption">
+              <span>{shot.caption}</span>
+              <Icon name="zoom" size={15} />
+            </span>
+          </button>
+        ))
+      }
+    </div>
+
+    <div class="split-sidebar">
+      <article class="card-static stack-md">
+        <div>
+          <h2 class="section-heading section-heading--flush">The Engineering Challenge &amp; Objective</h2>
+          <p class="text-secondary measure-prose">{project.challenge}</p>
+        </div>
+
+        <div class="stack-sm">
+          <h2 class="section-heading" style="margin-top: 0.5rem; margin-bottom: 0;">
+            Architecture &amp; Data Flow
+          </h2>
+          <ProjectDiagram title={`${project.shortTitle} System Pipeline`} steps={project.architectureFlow} />
+          <ol class="case-list">
+            {project.architectureSteps.map((step) => <li>{step}</li>)}
+          </ol>
+        </div>
+
+        <div>
+          <h2 class="section-heading" style="margin-top: 0.5rem;">Key Technical Contributions</h2>
+          <ul class="case-list case-list--square">
+            {project.contributions.map((item) => <li>{item}</li>)}
+          </ul>
+        </div>
+
+        <div class="stack-sm">
+          <h2 class="section-heading" style="margin-top: 0.5rem; margin-bottom: 0;">
+            Empirical Benchmarks &amp; Metrics
+          </h2>
+          <BenchmarkTable rows={project.benchmarks} />
+        </div>
+      </article>
+
+      <aside class="sticky-sidebar">
+        <div class="card-static stack-sm">
+          <div>
+            <h2 class="font-display" style="font-size: 1.05rem; margin-bottom: 0.35rem;">Role &amp; Period</h2>
+            <p class="font-mono text-secondary" style="font-size: 0.85rem;">{project.role}</p>
+            <p class="font-mono text-tertiary" style="font-size: 0.78rem; margin-top: 0.25rem;">
+              {project.period}
+            </p>
+          </div>
+
+          {
+            project.teamAttribution && (
+              <div style="border-top: 1px dashed var(--border-subtle); padding-top: 0.85rem;">
+                <h2 class="font-display" style="font-size: 1.05rem; margin-bottom: 0.45rem;">
+                  Ownership &amp; Team Scope
+                </h2>
+                <ul class="case-list" style="padding-left: 1.1rem; font-size: 0.84rem; line-height: 1.55;">
+                  {project.teamAttribution.map((item) => <li>{item}</li>)}
+                </ul>
+              </div>
+            )
+          }
+
+          <div style="border-top: 1px dashed var(--border-subtle); padding-top: 0.85rem;">
+            <h2 class="font-display" style="font-size: 1.05rem; margin-bottom: 0.5rem;">Tech Stack</h2>
+            <div class="cluster">
+              {project.badges.map((badge) => <span class="badge">{badge}</span>)}
+            </div>
+          </div>
+
+          <div style="border-top: 1px dashed var(--border-subtle); padding-top: 0.85rem;">
+            <h2 class="font-display" style="font-size: 1.05rem; margin-bottom: 0.5rem;">Links</h2>
+            <div class="stack-xs">
+              {
+                project.links.map((link) => (
+                  <a
+                    href={link.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class:list={['btn', 'btn-full', link.primary ? 'btn-primary' : 'btn-outline']}
+                  >
+                    <Icon name={link.icon} size={16} />
+                    <span>{link.label}</span>
+                  </a>
+                ))
+              }
+            </div>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </section>
+</BaseLayout>

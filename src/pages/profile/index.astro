@@ -1,0 +1,166 @@
+---
+import { Image } from 'astro:assets';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Icon from '../../components/Icon.astro';
+import { SITE } from '../../data/site';
+import {
+  LANGUAGES,
+  PROFILE_EDUCATION,
+  PROFILE_HIGHLIGHT_LEADERSHIP,
+  PROFILE_HIGHLIGHT_RECORDS,
+  TECHNICAL_EXPERTISE,
+} from '../../data/profile';
+import profilePhoto from '../../assets/portraits/Profile_Photo.webp';
+---
+
+<BaseLayout
+  title="Adnan Oktar | Profile"
+  description="Academic dossier, technical expertise in Python and SQL, leadership highlights, verified competitions, and language credentials of Adnan Oktar."
+  activeSection="profile"
+>
+  <section class="container">
+    <div class="profile-hero">
+      <div class="profile-portrait-frame">
+        <Image
+          src={profilePhoto}
+          alt="Portrait of Adnan Oktar"
+          width={640}
+          height={854}
+          format="webp"
+          loading="eager"
+        />
+      </div>
+
+      <div class="stack-sm">
+        <h1 class="font-display" style="font-size: clamp(2rem, 5vw, 3.25rem); line-height: 1.05;">
+          {SITE.name}
+        </h1>
+        <p class="font-mono text-secondary" style="font-size: 1rem;">{SITE.roleTitle}</p>
+        <p class="text-tertiary measure-prose" style="font-size: 1.04rem; line-height: 1.65;">
+          {SITE.profileBio}
+        </p>
+        <div class="cluster-md" style="margin-top: var(--space-2);">
+          <a href="/cv/" class="btn btn-primary">
+            <Icon name="document" size={18} />
+            <span>View &amp; Download CV</span>
+          </a>
+          <a href="#profile-details" class="btn btn-outline">
+            <span>Explore Full Dossier</span>
+            <Icon name="arrow-right" size={16} />
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="profile-details" class="container section" style="border-top: 2px solid var(--border-strong);">
+    <div class="grid-2">
+      <article class="card stack-sm">
+        <h2 class="card-heading">EDUCATION</h2>
+        <div class="stack-xs">
+          <h3 class="font-display" style="font-size: 1.15rem;">{PROFILE_EDUCATION.institution}</h3>
+          <p class="font-mono text-secondary">{PROFILE_EDUCATION.degree}</p>
+          <p class="text-tertiary" style="font-size: 0.9rem;">{PROFILE_EDUCATION.period}</p>
+          <p class="font-mono text-primary" style="font-weight: 700; margin-top: 0.35rem;">
+            &gt; Current GPA: {PROFILE_EDUCATION.gpa}
+          </p>
+          <p class="font-mono text-tertiary" style="font-size: 0.8rem;">
+            {PROFILE_EDUCATION.credits}
+          </p>
+        </div>
+      </article>
+
+      <article class="card stack-sm" style="justify-content: space-between;">
+        <div class="stack-sm">
+          <h2 class="card-heading">ORGANIZATION &amp; LEADERSHIP</h2>
+          <ul class="stack-sm" style="list-style: none;">
+            {
+              PROFILE_HIGHLIGHT_LEADERSHIP.map((item) => (
+                <li>
+                  <h3 class="font-display" style="font-size: 1.1rem;">{item.title}</h3>
+                  <p class="font-mono text-secondary" style="font-size: 0.85rem;">{item.meta}</p>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+        <a href="/profile/organization/" class="btn btn-outline btn-full">
+          <span>View All 7 Organization Records</span>
+          <Icon name="arrow-right" size={15} />
+        </a>
+      </article>
+
+      <article class="card stack-sm col-span-full">
+        <h2 class="card-heading">TECHNICAL EXPERTISE</h2>
+        <div class="grid-2" style="gap: var(--space-6);">
+          {
+            TECHNICAL_EXPERTISE.map((cluster) => (
+              <div class="stack-xs">
+                <h3 class="font-display" style="font-size: 1.05rem;">{cluster.title}</h3>
+                <div class="cluster">
+                  {cluster.items.map((skill) => <span class="badge">{skill}</span>)}
+                </div>
+              </div>
+            ))
+          }
+        </div>
+      </article>
+
+      <article class="card stack-sm" style="justify-content: space-between;">
+        <div class="stack-sm">
+          <h2 class="card-heading">RECORDS &amp; CERTIFICATES</h2>
+          <ul class="stack-sm" style="list-style: none;">
+            {
+              PROFILE_HIGHLIGHT_RECORDS.map((item) => (
+                <li>
+                  <h3 class="font-display" style="font-size: 1.1rem;">{item.title}</h3>
+                  <p class="font-mono text-secondary" style="font-size: 0.85rem;">{item.meta}</p>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+        <a href="/profile/competitions/" class="btn btn-outline btn-full">
+          <span>View All Records &amp; Certificates</span>
+          <Icon name="arrow-right" size={15} />
+        </a>
+      </article>
+
+      <article class="card stack-sm">
+        <h2 class="card-heading">LANGUAGES</h2>
+        <ul class="stack-sm" style="list-style: none;">
+          {
+            LANGUAGES.map((lang) => (
+              <li>
+                <h3 class="font-display" style="font-size: 1.1rem;">{lang.name}</h3>
+                <p class="font-mono text-secondary" style="font-size: 0.85rem;">{lang.proficiency}</p>
+                {lang.links && (
+                  <div class="cluster" style="margin-top: 0.5rem;">
+                    {lang.links.map((link) =>
+                      link.href ? (
+                        <a href={link.href} class="badge badge--interactive">
+                          {link.label}
+                        </a>
+                      ) : (
+                        <button
+                          type="button"
+                          class="badge badge--interactive"
+                          data-lightbox-src={link.lightboxImage}
+                          data-lightbox-title={link.lightboxTitle}
+                          data-lightbox-caption={link.lightboxCaption}
+                          data-lightbox-external={link.lightboxImage}
+                        >
+                          {link.label}
+                        </button>
+                      ),
+                    )}
+                  </div>
+                )}
+              </li>
+            ))
+          }
+        </ul>
+      </article>
+    </div>
+  </section>
+</BaseLayout>

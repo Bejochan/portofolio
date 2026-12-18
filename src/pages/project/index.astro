@@ -1,0 +1,86 @@
+---
+import { Image } from 'astro:assets';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Icon from '../../components/Icon.astro';
+import { PROJECTS } from '../../data/projects';
+---
+
+<BaseLayout
+  title="Adnan Oktar | Projects"
+  description="Deployed AI and data engineering systems by Adnan Oktar: REGOKEMON, Web-ISPU, ELYSIA, and VibePlay."
+  activeSection="projects"
+>
+  <section class="container section">
+    <div class="page-header text-center">
+      <h1 class="font-display page-title">Projects</h1>
+      <p class="font-mono text-secondary">
+        Deployed production AI, computer vision, LLM failover, and SQL data pipeline engineering case studies.
+      </p>
+    </div>
+
+    <div class="projects-grid">
+      {
+        PROJECTS.map((project, index) => (
+          <article class="card stack-sm" style="justify-content: space-between;">
+            <div class="stack-sm">
+              <div class="img-frame">
+                <Image
+                  src={project.screenshots[0].src}
+                  alt={project.screenshots[0].alt}
+                  width={720}
+                  height={405}
+                  format="webp"
+                  loading={index < 2 ? 'eager' : 'lazy'}
+                />
+              </div>
+              <div>
+                <h2 class="font-display" style="font-size: 1.4rem;">
+                  {project.title}
+                </h2>
+                <span class="project-domain" style="margin-top: 0.25rem;">{project.domain}</span>
+                <p class="font-mono text-tertiary" style="font-size: 0.76rem; margin-top: 0.25rem;">
+                  {project.period} | {project.heroProofMetric}
+                </p>
+              </div>
+              <div class="cluster">
+                {project.badges.map((badge) => <span class="badge">{badge}</span>)}
+              </div>
+              <p class="text-secondary" style="font-size: 0.95rem;">
+                {project.summary}
+              </p>
+            </div>
+
+            <div class="cluster" style="margin-top: var(--space-2);">
+              <a href={`/project/${project.slug}/`} class="btn btn-primary btn-sm">
+                <span>Details</span>
+                <Icon name="arrow-right" size={15} />
+              </a>
+              <a
+                href={project.links[0].href}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="btn btn-outline btn-sm"
+              >
+                <span>Live</span>
+                <Icon name="external" size={15} />
+              </a>
+              {
+                project.links.find((l) => l.icon === 'github') && (
+                  <a
+                    href={project.links.find((l) => l.icon === 'github')!.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="btn btn-outline btn-sm"
+                  >
+                    <span>Code</span>
+                    <Icon name="github" size={15} />
+                  </a>
+                )
+              }
+            </div>
+          </article>
+        ))
+      }
+    </div>
+  </section>
+</BaseLayout>
