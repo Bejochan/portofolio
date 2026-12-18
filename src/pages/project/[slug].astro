@@ -25,24 +25,30 @@ const { project } = Astro.props;
   description={project.summary}
   activeSection="projects"
 >
-  <section class="container section">
-    <a href="/project/" class="back-link">
-      <Icon name="arrow-left" size={16} />
-      <span>Back to Projects</span>
-    </a>
+  <div class="page-header-band">
+    <div class="container">
+      <a href="/project/" class="back-link" data-route-label="PROJECTS">
+        <Icon name="arrow-left" size={16} />
+        <span>Back to Projects</span>
+      </a>
 
-    <div class="page-header">
-      <h1 class="font-display page-title">{project.title}</h1>
-      <p class="project-domain" style="margin-bottom: 0.35rem;">{project.domain}</p>
-      <p class="font-mono text-secondary">{project.subtitle}</p>
+      <div class="page-header page-header--band">
+        <h1 class="font-display page-title">{project.title}</h1>
+        <p class="project-domain" style="margin-bottom: 0.35rem;">{project.domain}</p>
+        <p class="font-mono text-secondary">{project.subtitle}</p>
+      </div>
     </div>
+  </div>
 
+  <section class="container section">
     <div class="grid-2" style="margin-bottom: var(--space-8);">
       {
         project.screenshots.map((shot, idx) => (
           <button
             type="button"
             class="zoom-trigger zoom-trigger--fixed zoom-trigger--static"
+            data-reveal
+            style={`--reveal-i: ${idx};`}
             data-lightbox-src={shot.src.src}
             data-lightbox-title={`${project.shortTitle} | Figure ${idx + 1}`}
             data-lightbox-caption={shot.caption}
@@ -67,7 +73,7 @@ const { project } = Astro.props;
     </div>
 
     <div class="split-sidebar">
-      <article class="card-static stack-md">
+      <article class="card-static stack-md" data-reveal style="--reveal-i: 0;">
         <div>
           <h2 class="section-heading section-heading--flush">The Engineering Challenge &amp; Objective</h2>
           <p class="text-secondary measure-prose">{project.challenge}</p>
@@ -99,7 +105,7 @@ const { project } = Astro.props;
       </article>
 
       <aside class="sticky-sidebar">
-        <div class="card-static stack-sm">
+        <div class="card-static stack-sm" data-reveal style="--reveal-i: 1;">
           <div>
             <h2 class="font-display" style="font-size: 1.05rem; margin-bottom: 0.35rem;">Role &amp; Period</h2>
             <p class="font-mono text-secondary" style="font-size: 0.85rem;">{project.role}</p>

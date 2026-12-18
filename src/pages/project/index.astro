@@ -10,18 +10,26 @@ import { PROJECTS } from '../../data/projects';
   description="Deployed AI and data engineering systems by Adnan Oktar: REGOKEMON, Web-ISPU, ELYSIA, and VibePlay."
   activeSection="projects"
 >
-  <section class="container section">
-    <div class="page-header text-center">
-      <h1 class="font-display page-title">Projects</h1>
-      <p class="font-mono text-secondary">
-        Deployed production AI, computer vision, LLM failover, and SQL data pipeline engineering case studies.
-      </p>
+  <div class="page-header-band">
+    <div class="container">
+      <div class="page-header page-header--band text-center">
+        <h1 class="font-display page-title">Projects</h1>
+        <p class="font-mono text-secondary">
+          Deployed production AI, computer vision, LLM failover, and SQL data pipeline engineering case studies.
+        </p>
+      </div>
     </div>
+  </div>
 
+  <section class="container section">
     <div class="projects-grid">
       {
         PROJECTS.map((project, index) => (
-          <article class="card stack-sm" style="justify-content: space-between;">
+          <article
+            class="card stack-sm"
+            data-reveal
+            style={`--reveal-i: ${index}; justify-content: space-between;`}
+          >
             <div class="stack-sm">
               <div class="img-frame">
                 <Image
@@ -51,7 +59,11 @@ import { PROJECTS } from '../../data/projects';
             </div>
 
             <div class="cluster" style="margin-top: var(--space-2);">
-              <a href={`/project/${project.slug}/`} class="btn btn-primary btn-sm">
+              <a
+                href={`/project/${project.slug}/`}
+                class="btn btn-primary btn-sm"
+                data-route-label={project.shortTitle}
+              >
                 <span>Details</span>
                 <Icon name="arrow-right" size={15} />
               </a>

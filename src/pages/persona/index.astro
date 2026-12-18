@@ -17,17 +17,21 @@ import {
   description="Off-duty logs, psychographic profile telemetry, curated playlists, and film/game archives of Adnan Oktar."
   activeSection="persona"
 >
-  <section class="container section">
-    <div class="page-header text-center">
-      <h1 class="font-display page-title">Off-Duty Logs</h1>
-      <p class="text-secondary measure-prose" style="margin-inline: auto;">
-        When I am not building data pipelines or evaluating models, this is where I keep my personal media and personality logs.
-      </p>
+  <div class="page-header-band">
+    <div class="container">
+      <div class="page-header page-header--band text-center">
+        <h1 class="font-display page-title">Off-Duty Logs</h1>
+        <p class="text-secondary measure-prose" style="margin-inline: auto;">
+          When I am not building data pipelines or evaluating models, this is where I keep my personal media and personality logs.
+        </p>
+      </div>
     </div>
+  </div>
 
+  <section class="container section-tight">
     <div class="grid-2" style="align-items: stretch;">
       <div class="stack-md">
-        <section class="card stack-sm" aria-labelledby="culture-fit-heading">
+        <section class="card stack-sm" data-reveal style="--reveal-i: 0;" aria-labelledby="culture-fit-heading">
           <h2 id="culture-fit-heading" class="card-heading">CULTURE FIT</h2>
           <div class="culture-grid">
             {
@@ -47,7 +51,12 @@ import {
           </div>
         </section>
 
-        <section class="card stack-sm" style="flex: 1;" aria-labelledby="audio-logs-heading">
+        <section
+          class="card stack-sm"
+          data-reveal
+          style="--reveal-i: 1; flex: 1;"
+          aria-labelledby="audio-logs-heading"
+        >
           <h2 id="audio-logs-heading" class="card-heading">AUDIO LOGS</h2>
           <p class="text-secondary" style="font-size: 0.94rem;">
             Atmospheric Spotify playlists curated for deep focus during model training and coding blocks.
@@ -55,7 +64,7 @@ import {
           <ul class="stack-xs" style="list-style: none;">
             {
               AUDIO_LOGS.map((log, index) => (
-                <li class="audio-log-item">
+                <li class="audio-log-item" data-tooltip={log.note}>
                   <div class="audio-log-head">
                     <a
                       href={log.href}
@@ -86,7 +95,7 @@ import {
         </section>
       </div>
 
-      <section class="card-static stack-sm" aria-labelledby="profiling-heading">
+      <section class="card-static stack-sm" data-reveal style="--reveal-i: 1;" aria-labelledby="profiling-heading">
         <h2 id="profiling-heading" class="card-heading">MULTIDIMENSIONAL PROFILING</h2>
         <p class="text-secondary" style="font-size: 0.9rem;">
           Aggregated psychographic coordinates derived from MBTI INFJ-T, Enneagram 5w4 &amp; 5w6, and Wizarding World results. Select any axis node or button below to inspect notes.
@@ -95,151 +104,153 @@ import {
           <RadarChart />
         </div>
       </section>
+    </div>
+  </section>
 
-      <section class="surface-panel col-span-full" aria-labelledby="leisure-heading">
-        <div>
-          <h2 id="leisure-heading" class="card-heading">REPOSITORIES OF LEISURE</h2>
-          <p class="text-secondary" style="margin-top: var(--space-2);">
-            Archived film favorites and interactive simulation logs.
-          </p>
-        </div>
+  <section class="section-band section" data-band-anim aria-labelledby="leisure-heading">
+    <div class="container stack-md">
+      <div>
+        <h2 id="leisure-heading" class="card-heading">REPOSITORIES OF LEISURE</h2>
+        <p class="text-secondary" style="margin-top: var(--space-2);">
+          Archived film favorites and interactive simulation logs.
+        </p>
+      </div>
 
-        <div class="grid-2" style="gap: var(--space-8);">
-          <div class="stack-sm">
-            <div
-              class="cluster-between"
-              style="border-bottom: 1px dashed var(--border-subtle); padding-bottom: 0.5rem;"
+      <div class="grid-2" style="gap: var(--space-8);">
+        <div class="stack-sm">
+          <div
+            class="cluster-between"
+            style="border-bottom: 1px dashed var(--border-subtle); padding-bottom: 0.5rem;"
+          >
+            <h3 class="cluster" style="font-size: 1.05rem;">
+              <Icon name="letterboxd" size={18} />
+              <span>Letterboxd Top 4</span>
+            </h3>
+            <a
+              href="https://letterboxd.com/Bejochan/"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="badge badge--interactive"
             >
-              <h3 class="cluster" style="font-size: 1.05rem;">
-                <Icon name="letterboxd" size={18} />
-                <span>Letterboxd Top 4</span>
-              </h3>
-              <a
-                href="https://letterboxd.com/Bejochan/"
-                target="_blank"
-                rel="noopener noreferrer"
-                class="badge badge--interactive"
-              >
-                @Bejochan
-              </a>
-            </div>
-
-            <div class="leisure-grid">
-              {
-                LETTERBOXD_TOP4.map((film) => (
-                  <article class="card card--flush">
-                    <Image
-                      src={film.poster}
-                      alt={`${film.title} poster`}
-                      width={320}
-                      height={480}
-                      format="webp"
-                      loading="lazy"
-                      class="leisure-poster"
-                    />
-                    <div class="leisure-body">
-                      <p class="leisure-title" title={film.title}>{film.title}</p>
-                      <div class="cluster">
-                        <span class="badge badge--compact">{film.year}</span>
-                        <span class="badge badge--compact">{film.genre}</span>
-                      </div>
-                      <div class="leisure-meta">
-                        <a
-                          href={film.href}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          class="font-bold"
-                          style="text-decoration: underline;"
-                        >
-                          {film.rating}
-                        </a>
-                        <span class="text-secondary">{film.creator}</span>
-                      </div>
-                    </div>
-                  </article>
-                ))
-              }
-            </div>
+              @Bejochan
+            </a>
           </div>
 
-          <div class="stack-sm">
-            <div
-              class="cluster-between"
-              style="border-bottom: 1px dashed var(--border-subtle); padding-bottom: 0.5rem;"
-            >
-              <h3 class="cluster" style="font-size: 1.05rem;">
-                <Icon name="gamepad" size={18} />
-                <span>Backloggd Top 4</span>
-              </h3>
-              <a
-                href="https://backloggd.com/u/Bejo/"
-                target="_blank"
-                rel="noopener noreferrer"
-                class="badge badge--interactive"
-              >
-                @Bejo
-              </a>
-            </div>
-
-            <div class="leisure-grid">
-              {
-                BACKLOGGD_TOP4.map((game) => (
-                  <article class="card card--flush">
-                    <Image
-                      src={game.poster}
-                      alt={`${game.title} cover`}
-                      width={320}
-                      height={480}
-                      format="webp"
-                      loading="lazy"
-                      class="leisure-poster"
-                    />
-                    <div class="leisure-body">
-                      <p class="leisure-title" title={game.title}>{game.title}</p>
-                      <div class="cluster">
-                        <span class="badge badge--compact">{game.year}</span>
-                        <span class="badge badge--compact">{game.genre}</span>
-                      </div>
-                      <div class="leisure-meta">
-                        <a
-                          href={game.href}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          class="font-bold"
-                          style="text-decoration: underline;"
-                        >
-                          {game.rating}
-                        </a>
-                        <span class="text-secondary">{game.creator}</span>
-                      </div>
+          <div class="leisure-grid">
+            {
+              LETTERBOXD_TOP4.map((film, idx) => (
+                <article class="card card--flush" data-reveal style={`--reveal-i: ${idx};`}>
+                  <Image
+                    src={film.poster}
+                    alt={`${film.title} poster`}
+                    width={320}
+                    height={480}
+                    format="webp"
+                    loading="lazy"
+                    class="leisure-poster"
+                  />
+                  <div class="leisure-body">
+                    <p class="leisure-title" title={film.title}>{film.title}</p>
+                    <div class="cluster">
+                      <span class="badge badge--compact">{film.year}</span>
+                      <span class="badge badge--compact">{film.genre}</span>
                     </div>
-                  </article>
-                ))
-              }
-            </div>
+                    <div class="leisure-meta">
+                      <a
+                        href={film.href}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="font-bold"
+                        style="text-decoration: underline;"
+                      >
+                        {film.rating}
+                      </a>
+                      <span class="text-secondary">{film.creator}</span>
+                    </div>
+                  </div>
+                </article>
+              ))
+            }
           </div>
         </div>
 
-        <div
-          class="cluster-md"
-          style="padding-top: var(--space-4); border-top: 1px dashed var(--border-subtle);"
-        >
-          {
-            SOCIAL_LINKS.map((social) => (
-              <a
-                href={social.href}
-                target="_blank"
-                rel="noopener noreferrer"
-                class="btn btn-outline"
-                style="flex: 1 1 160px;"
-              >
-                <Icon name={social.icon} size={18} />
-                <span>{social.name}</span>
-              </a>
-            ))
-          }
+        <div class="stack-sm">
+          <div
+            class="cluster-between"
+            style="border-bottom: 1px dashed var(--border-subtle); padding-bottom: 0.5rem;"
+          >
+            <h3 class="cluster" style="font-size: 1.05rem;">
+              <Icon name="gamepad" size={18} />
+              <span>Backloggd Top 4</span>
+            </h3>
+            <a
+              href="https://backloggd.com/u/Bejo/"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="badge badge--interactive"
+            >
+              @Bejo
+            </a>
+          </div>
+
+          <div class="leisure-grid">
+            {
+              BACKLOGGD_TOP4.map((game, idx) => (
+                <article class="card card--flush" data-reveal style={`--reveal-i: ${idx};`}>
+                  <Image
+                    src={game.poster}
+                    alt={`${game.title} cover`}
+                    width={320}
+                    height={480}
+                    format="webp"
+                    loading="lazy"
+                    class="leisure-poster"
+                  />
+                  <div class="leisure-body">
+                    <p class="leisure-title" title={game.title}>{game.title}</p>
+                    <div class="cluster">
+                      <span class="badge badge--compact">{game.year}</span>
+                      <span class="badge badge--compact">{game.genre}</span>
+                    </div>
+                    <div class="leisure-meta">
+                      <a
+                        href={game.href}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="font-bold"
+                        style="text-decoration: underline;"
+                      >
+                        {game.rating}
+                      </a>
+                      <span class="text-secondary">{game.creator}</span>
+                    </div>
+                  </div>
+                </article>
+              ))
+            }
+          </div>
         </div>
-      </section>
+      </div>
+
+      <div
+        class="cluster-md"
+        style="padding-top: var(--space-4); border-top: 1px dashed var(--border-subtle);"
+      >
+        {
+          SOCIAL_LINKS.map((social) => (
+            <a
+              href={social.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn btn-outline"
+              style="flex: 1 1 160px;"
+            >
+              <Icon name={social.icon} size={18} />
+              <span>{social.name}</span>
+            </a>
+          ))
+        }
+      </div>
     </div>
   </section>
 </BaseLayout>

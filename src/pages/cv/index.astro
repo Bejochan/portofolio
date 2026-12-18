@@ -10,21 +10,27 @@ import cvPreview from '../../assets/cv/Curriculum_Vitae_preview.webp';
   description="Interactive preview and downloadable ATS-formatted Curriculum Vitae of Adnan Oktar."
   activeSection="profile"
 >
-  <section class="container section">
-    <a href="/profile/" class="back-link">
-      <Icon name="arrow-left" size={16} />
-      <span>Back to Profile</span>
-    </a>
+  <div class="page-header-band">
+    <div class="container">
+      <a href="/profile/" class="back-link" data-route-label="PROFILE">
+        <Icon name="arrow-left" size={16} />
+        <span>Back to Profile</span>
+      </a>
 
-    <div class="page-header">
-      <h1 class="font-display page-title">Curriculum Vitae</h1>
-      <p class="font-mono text-tertiary">Interactive Resume Preview | Synced ATS Master Document</p>
+      <div class="page-header page-header--band">
+        <h1 class="font-display page-title">Curriculum Vitae</h1>
+        <p class="font-mono text-tertiary">Interactive Resume Preview | Synced ATS Master Document</p>
+      </div>
     </div>
+  </div>
 
+  <section class="container section">
     <div class="split-sidebar">
       <button
         type="button"
         class="zoom-trigger zoom-trigger--static"
+        data-reveal
+        style="--reveal-i: 0;"
         data-lightbox-src={cvPreview.src}
         data-lightbox-title="Adnan Oktar | Curriculum Vitae"
         data-lightbox-caption="1-Page A4 ATS Resume | Updated Dec 2026"
@@ -45,7 +51,7 @@ import cvPreview from '../../assets/cv/Curriculum_Vitae_preview.webp';
       </button>
 
       <aside class="sticky-sidebar">
-        <div class="card-static stack-sm">
+        <div class="card-static stack-sm" data-reveal style="--reveal-i: 1;">
           <h2 class="card-heading">ACTION PANEL</h2>
           <p class="font-mono text-secondary" style="font-size: 0.85rem; line-height: 1.55;">
             ATS-formatted PDF resume containing academic record, Python and SQL skills, 4 deployed production projects, and leadership experience.

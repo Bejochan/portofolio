@@ -9,23 +9,27 @@ import { ORGANIZATIONS } from '../../data/records';
   description="Verified organizational leadership and technical committee records of Adnan Oktar at PENS and HIMIT."
   activeSection="profile"
 >
-  <section class="container section">
-    <a href="/profile/" class="back-link">
-      <Icon name="arrow-left" size={16} />
-      <span>Back to Profile</span>
-    </a>
+  <div class="page-header-band">
+    <div class="container">
+      <a href="/profile/" class="back-link" data-route-label="PROFILE">
+        <Icon name="arrow-left" size={16} />
+        <span>Back to Profile</span>
+      </a>
 
-    <div class="page-header">
-      <h1 class="font-display page-title">ORGANIZATION &amp; LEADERSHIP</h1>
-      <p class="font-mono text-secondary">
-        Complete archive of operational leadership, election governance, and campus committee records.
-      </p>
+      <div class="page-header page-header--band">
+        <h1 class="font-display page-title">ORGANIZATION &amp; LEADERSHIP</h1>
+        <p class="font-mono text-secondary">
+          Complete archive of operational leadership, election governance, and campus committee records.
+        </p>
+      </div>
     </div>
+  </div>
 
+  <section class="container section">
     <div class="record-list">
       {
-        ORGANIZATIONS.map((item) => (
-          <article class="card record-row">
+        ORGANIZATIONS.map((item, idx) => (
+          <article class="card record-row" data-reveal style={`--reveal-i: ${idx % 4};`}>
             <button
               type="button"
               class="record-thumb"
@@ -45,7 +49,11 @@ import { ORGANIZATIONS } from '../../data/records';
             </div>
 
             <div class="record-actions">
-              <a href={`/profile/certificates/${item.slug}/`} class="btn btn-outline btn-sm">
+              <a
+                href={`/profile/certificates/${item.slug}/`}
+                class="btn btn-outline btn-sm"
+                data-route-label={`CERT // ${item.slug.toUpperCase()}`}
+              >
                 <span>View Full</span>
               </a>
             </div>

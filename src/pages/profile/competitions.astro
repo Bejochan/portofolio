@@ -9,24 +9,28 @@ import { CERTIFICATIONS, COMPETITIONS } from '../../data/records';
   description="National data science competitions and accredited professional certifications earned by Adnan Oktar."
   activeSection="profile"
 >
-  <section class="container section">
-    <a href="/profile/" class="back-link">
-      <Icon name="arrow-left" size={16} />
-      <span>Back to Profile</span>
-    </a>
+  <div class="page-header-band">
+    <div class="container">
+      <a href="/profile/" class="back-link" data-route-label="PROFILE">
+        <Icon name="arrow-left" size={16} />
+        <span>Back to Profile</span>
+      </a>
 
-    <div class="page-header">
-      <h1 class="font-display page-title">RECORDS &amp; CERTIFICATES</h1>
-      <p class="font-mono text-secondary">
-        Complete archive of national data science competitions and accredited professional certifications.
-      </p>
+      <div class="page-header page-header--band">
+        <h1 class="font-display page-title">RECORDS &amp; CERTIFICATES</h1>
+        <p class="font-mono text-secondary">
+          Complete archive of national data science competitions and accredited professional certifications.
+        </p>
+      </div>
     </div>
+  </div>
 
+  <section class="container section">
     <h2 class="section-heading section-heading--flush">COMPETITION RECORDS</h2>
     <div class="record-list" style="margin-bottom: var(--space-12);">
       {
-        COMPETITIONS.map((item) => (
-          <article class="card record-row">
+        COMPETITIONS.map((item, idx) => (
+          <article class="card record-row" data-reveal style={`--reveal-i: ${idx % 4};`}>
             <button
               type="button"
               class="record-thumb"
@@ -57,7 +61,11 @@ import { CERTIFICATIONS, COMPETITIONS } from '../../data/records';
                   <span>Verify Online</span>
                 </a>
               )}
-              <a href={`/profile/certificates/${item.slug}/`} class="btn btn-outline btn-sm">
+              <a
+                href={`/profile/certificates/${item.slug}/`}
+                class="btn btn-outline btn-sm"
+                data-route-label={`CERT // ${item.slug.toUpperCase()}`}
+              >
                 <span>View Full</span>
               </a>
             </div>
@@ -69,8 +77,8 @@ import { CERTIFICATIONS, COMPETITIONS } from '../../data/records';
     <h2 class="section-heading">PROFESSIONAL CERTIFICATIONS</h2>
     <div class="record-list">
       {
-        CERTIFICATIONS.map((item) => (
-          <article class="card record-row">
+        CERTIFICATIONS.map((item, idx) => (
+          <article class="card record-row" data-reveal style={`--reveal-i: ${idx % 4};`}>
             <button
               type="button"
               class="record-thumb"
@@ -101,7 +109,11 @@ import { CERTIFICATIONS, COMPETITIONS } from '../../data/records';
                   <span>Verify Online</span>
                 </a>
               )}
-              <a href={`/profile/certificates/${item.slug}/`} class="btn btn-outline btn-sm">
+              <a
+                href={`/profile/certificates/${item.slug}/`}
+                class="btn btn-outline btn-sm"
+                data-route-label={`CERT // ${item.slug.toUpperCase()}`}
+              >
                 <span>View Full</span>
               </a>
             </div>
