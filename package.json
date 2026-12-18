@@ -1,0 +1,23 @@
+{
+  "name": "adnan-oktar-portfolio",
+  "type": "module",
+  "version": "2.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "check": "astro check"
+  },
+  "dependencies": {
+    "@fontsource/archivo": "^5.3.1",
+    "@fontsource/azeret-mono": "^5.3.1",
+    "@fontsource/public-sans": "^5.3.1",
+    "astro": "^5.18.2",
+    "sharp": "^0.35.6"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "typescript": "^5.7.2"
+  }
+}

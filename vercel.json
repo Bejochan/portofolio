@@ -1,0 +1,52 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "redirects": [
+    { "source": "/index.html", "destination": "/", "permanent": true },
+    { "source": "/profile/index.html", "destination": "/profile/", "permanent": true },
+    { "source": "/profile/competitions/index.html", "destination": "/profile/competitions/", "permanent": true },
+    { "source": "/profile/organization/index.html", "destination": "/profile/organization/", "permanent": true },
+    { "source": "/project/index.html", "destination": "/project/", "permanent": true },
+    { "source": "/projects", "destination": "/project/", "permanent": true },
+    { "source": "/projects/", "destination": "/project/", "permanent": true },
+    { "source": "/project/regokemon/index.html", "destination": "/project/regokemon/", "permanent": true },
+    { "source": "/project/web-ispu/index.html", "destination": "/project/web-ispu/", "permanent": true },
+    { "source": "/project/elysia/index.html", "destination": "/project/elysia/", "permanent": true },
+    { "source": "/project/vibeplay/index.html", "destination": "/project/vibeplay/", "permanent": true },
+    { "source": "/cv/index.html", "destination": "/cv/", "permanent": true },
+    { "source": "/persona/index.html", "destination": "/persona/", "permanent": true },
+    { "source": "/profile/certificates/ara-its.html", "destination": "/profile/certificates/ara-its/", "permanent": true },
+    { "source": "/profile/certificates/data-science.html", "destination": "/profile/certificates/data-science/", "permanent": true },
+    { "source": "/profile/certificates/datathon-ui.html", "destination": "/profile/certificates/datathon-ui/", "permanent": true },
+    { "source": "/profile/certificates/dse-pens.html", "destination": "/profile/certificates/dse-pens/", "permanent": true },
+    { "source": "/profile/certificates/dynamic-itds.html", "destination": "/profile/certificates/dynamic-itds/", "permanent": true },
+    { "source": "/profile/certificates/efset.html", "destination": "/profile/certificates/efset/", "permanent": true },
+    { "source": "/profile/certificates/gammafest.html", "destination": "/profile/certificates/gammafest/", "permanent": true },
+    { "source": "/profile/certificates/gelar-rasa-2024.html", "destination": "/profile/certificates/gelar-rasa-2024/", "permanent": true },
+    { "source": "/profile/certificates/gelar-rasa-2025.html", "destination": "/profile/certificates/gelar-rasa-2025/", "permanent": true },
+    { "source": "/profile/certificates/himitopia.html", "destination": "/profile/certificates/himitopia/", "permanent": true },
+    { "source": "/profile/certificates/it-comp.html", "destination": "/profile/certificates/it-comp/", "permanent": true },
+    { "source": "/profile/certificates/kpu-suksesi.html", "destination": "/profile/certificates/kpu-suksesi/", "permanent": true },
+    { "source": "/profile/certificates/mentoring.html", "destination": "/profile/certificates/mentoring/", "permanent": true },
+    { "source": "/profile/certificates/python.html", "destination": "/profile/certificates/python/", "permanent": true },
+    { "source": "/profile/certificates/satria-data.html", "destination": "/profile/certificates/satria-data/", "permanent": true },
+    { "source": "/profile/certificates/sic.html", "destination": "/profile/certificates/sic/", "permanent": true },
+    { "source": "/profile/certificates/sql.html", "destination": "/profile/certificates/sql/", "permanent": true },
+    { "source": "/profile/certificates/workplace.html", "destination": "/profile/certificates/workplace/", "permanent": true }
+  ],
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        { "key": "X-Content-Type-Options", "value": "nosniff" },
+        { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" },
+        { "key": "X-Frame-Options", "value": "SAMEORIGIN" }
+      ]
+    },
+    {
+      "source": "/_astro/(.*)",
+      "headers": [
+        { "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }
+      ]
+    }
+  ]
+}
