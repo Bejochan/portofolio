@@ -113,7 +113,7 @@ Design decisions follow explicit intent (`R-31`):
 - **Palette:** Pure black (`#000000`) and pure white (`#ffffff`) grounds establish uncompromising clarity, while one deliberate Hydrangea Violet accent (`#9B94FF` in Dark Mode, `#7A42D4` in Light Mode) isolates interactive controls, focus states, and active telemetry curves.
 - **Typography:** Self-hosted `Archivo` carries architectural display mass, `Public Sans` keeps prose steady at `65-75ch`, and `Azeret Mono` enforces `tabular-nums` alignment for latency, accuracy, and corpus metrics.
 - **Layout & Rhythm (`RHYTHM 2`):** Pages alternate between focused asymmetric grids (lead showcase vs supporting cards, 2:1 case study vs sticky metadata sidebar) and calm structural margins so dense engineering proof remains scannable.
-- **Motion (`MOTION 3`):** Authored motion centers on the hero cutout entrance plus AO monogram twitch, snappy `<=220ms` Astro view transitions, and an instant non-blocking `<450ms` session telemetry stripe, all honoring `prefers-reduced-motion`.
+- **Motion (`MOTION 3`):** Authored motion centers on the first-visit skippable `#boot-loader` terminal wipe, 4-beat Hero focal entrance (`AO` clip-drop, `H1` baseline unmask, live typewriter subtitle, 50px CTA row cascade, and full-bleed portrait cutout slide + `AO` Hydrangea flash twitch), full-screen `#9B94FF` Hydrangea Violet `ROUTING TO <DEST> //` curtain sweeps over Astro `ClientRouter`, sticky navbar scroll telemetry rail, below-fold architectural rule draws, sequential pipeline stage pulses, and radar polygon bloom, all honoring `prefers-reduced-motion`.
 
 **Key Characteristics:**
 - Absolute `0px` structural geometry across buttons, cards, badges, dialogs, and media frames.
@@ -167,7 +167,7 @@ Monochrome structural planes carry 95% of every screen so the single Hydrangea V
 
 ## Layout
 
-Centered container (`max-width: 1200px`, `padding: 0 1.5rem` desktop, `0 1rem` mobile) organized across three explicit responsive states so tablet and small-laptop screens (`600-1024px`) never inherit squeezed desktop columns or overly wide phone stacks:
+Centered container (`max-width: 1440px`, `padding: 0 clamp(1.25rem, 3vw, 3rem)` desktop, `0 1rem` mobile) paired with full-viewport-width `.section-band` and `.page-header-band` architectural dividers so horizontal rules always run edge-to-edge without mid-screen cutoffs. Organized across three explicit responsive states so tablet and small-laptop screens (`600-1024px`) never inherit squeezed desktop columns or overly wide phone stacks:
 - **Narrow (`< 600px`):** Single column stack, compact section padding (`2rem`), `2-up` leisure poster tiles with minimum `44x44px` controls, mobile drawer navigation.
 - **Intermediate (`600px - 1024px`):** `2-column` grids for projects, leisure collections, and profile cards; inline responsive metadata rows; generous touch clearance.
 - **Wide (`> 1024px`):** Asymmetric `2fr : 1fr` splits for `/cv/`, `/certificates/[slug]`, and case study content (`2/3`) alongside sticky action/attribution sidebars (`1/3`), plus asymmetric lead project showcase (`REGOKEMON` full-width split above `3` sibling proof cards) on `/`.

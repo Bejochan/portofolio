@@ -94,14 +94,19 @@
         "purpose": "Button tactile press, badge highlight, and focus transitions."
       },
       {
-        "name": "duration-view",
-        "value": "200ms",
-        "purpose": "Astro ClientRouter GPU page transition."
+        "name": "duration-curtain",
+        "value": "300ms",
+        "purpose": "Full-screen Hydrangea Violet route curtain sweep integrated with Astro ClientRouter."
       },
       {
         "name": "duration-boot",
-        "value": "420ms",
-        "purpose": "Non-blocking first-visit top telemetry intro stripe."
+        "value": "1050ms",
+        "purpose": "First-visit skippable deployment telemetry boot overlay with clip-path exit."
+      },
+      {
+        "name": "duration-reveal",
+        "value": "520ms",
+        "purpose": "Below-fold architectural rule draw, card stagger reveal, and radar polygon bloom."
       },
       {
         "name": "ease-out-architect",
