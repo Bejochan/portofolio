@@ -252,6 +252,15 @@ const canonicalUrl = new URL(Astro.url.pathname, SITE.url).toString();
         curtain.classList.remove('is-entering', 'is-holding', 'is-leaving');
       }
 
+      function syncNavbarHeight() {
+        const navbar = document.querySelector<HTMLElement>('.navbar');
+        if (!navbar) return;
+        const height = navbar.getBoundingClientRect().height;
+        if (height > 0) {
+          document.documentElement.style.setProperty('--navbar-height', `${Math.floor(height)}px`);
+        }
+      }
+
       function updateScrollProgress() {
         const bar = document.getElementById('scroll-progress-bar');
         if (!bar) return;
@@ -263,17 +272,31 @@ const canonicalUrl = new URL(Astro.url.pathname, SITE.url).toString();
       function initScrollProgressOnce() {
         if (scrollProgressBound) return;
         scrollProgressBound = true;
-        let rafPending = false;
-        const schedule = () => {
-          if (rafPending) return;
-          rafPending = true;
+        document.fonts?.ready?.then(() => {
+          syncNavbarHeight();
+          updateScrollProgress();
+        });
+        let scrollRafPending = false;
+        let resizeRafPending = false;
+        const scheduleScroll = () => {
+          if (scrollRafPending) return;
+          scrollRafPending = true;
           window.requestAnimationFrame(() => {
-            rafPending = false;
+            scrollRafPending = false;
             updateScrollProgress();
           });
         };
-        window.addEventListener('scroll', schedule, { passive: true });
-        window.addEventListener('resize', schedule, { passive: true });
+        const scheduleResize = () => {
+          if (resizeRafPending) return;
+          resizeRafPending = true;
+          window.requestAnimationFrame(() => {
+            resizeRafPending = false;
+            syncNavbarHeight();
+            updateScrollProgress();
+          });
+        };
+        window.addEventListener('scroll', scheduleScroll, { passive: true });
+        window.addEventListener('resize', scheduleResize, { passive: true });
       }
 
       function initCursorOnce() {
@@ -421,6 +444,7 @@ const canonicalUrl = new URL(Astro.url.pathname, SITE.url).toString();
         document.addEventListener('astro:after-swap', () => {
           resetCursorHover();
           hideTooltip();
+          syncNavbarHeight();
         });
 
         window.addEventListener('pageshow', (e) => {
@@ -766,6 +790,7 @@ const canonicalUrl = new URL(Astro.url.pathname, SITE.url).toString();
         window.requestAnimationFrame(syncCursorHoverAtPointer);
         initCurtainTransitionsOnce();
         initScrollProgressOnce();
+        syncNavbarHeight();
         updateScrollProgress();
 
         // Release Hydrangea route curtain smoothly after page swap completes

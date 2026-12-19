@@ -43,6 +43,7 @@
   /* Sharp Neo-Brutalist Geometry */
   --radius-none: 0px;
   --container-max: 1440px;
+  --navbar-height: calc(1.5rem + 46px);
 
   /* Hard Offset Shadow Vocabulary */
   --shadow-card-rest: 6px 6px 0px var(--border-strong), -1px -1px 0px var(--border-strong);
