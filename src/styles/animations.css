@@ -338,10 +338,10 @@ html.ao-motion-ready .hero-band.hero-entered [data-hero-cta] {
 .hero-hidden-photo {
   position: absolute;
   bottom: -18px;
-  right: -1.5vw;
+  right: 0;
   width: auto;
   max-width: none;
-  height: clamp(380px, 64vh, 580px);
+  height: clamp(180px, min(43svh, calc(44vw - 285px)), 365px);
   object-fit: contain;
   object-position: bottom right;
   transform-origin: bottom right;
@@ -361,10 +361,9 @@ body.cutout-peek .hero-hidden-photo {
   transform: translate3d(0, 0, 0) rotate(-5deg);
 }
 
-@media (max-width: 1359px) and (min-width: 1120px) {
+@media (max-height: 530px) and (min-width: 1120px) {
   .hero-hidden-photo {
-    height: clamp(300px, 50vh, 470px);
-    right: -2.5vw;
+    height: clamp(160px, min(40svh, calc(44vw - 285px)), 235px);
   }
 }
 
@@ -597,6 +596,10 @@ body.cutout-peek .hero-hidden-photo {
 
 /* Print Safety */
 @media print {
+  .hero-section {
+    min-height: auto !important;
+  }
+
   .route-curtain,
   .boot-loader,
   .navbar-progress,
