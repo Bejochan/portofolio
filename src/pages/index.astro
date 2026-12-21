@@ -130,8 +130,9 @@ const siblingProjects = PROJECTS.slice(1);
             <Image
               src={leadProject.screenshots[0].src}
               alt={leadProject.screenshots[0].alt}
-              width={720}
-              height={405}
+              widths={[720, 1080, 1440]}
+              sizes="(max-width: 599px) calc(100vw - 70px), (max-width: 959px) calc(100vw - 104px), (min-width: 1440px) 674px, calc((100vw - 170px) * 0.535)"
+              quality={90}
               format="webp"
               loading="eager"
               decoding="sync"

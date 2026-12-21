@@ -143,8 +143,11 @@ import {
                   <Image
                     src={film.poster}
                     alt={`${film.title} poster`}
-                    width={320}
-                    height={480}
+                    width={600}
+                    height={900}
+                    widths={[600, 960]}
+                    sizes="(max-width: 599px) calc((100vw - 52px) / 2), (min-width: 1440px) 318px, calc((100vw - 128px) / 4)"
+                    quality={90}
                     format="webp"
                     loading="lazy"
                     class="leisure-poster"
@@ -200,8 +203,11 @@ import {
                   <Image
                     src={game.poster}
                     alt={`${game.title} cover`}
-                    width={320}
-                    height={480}
+                    width={600}
+                    height={900}
+                    widths={[600, 960]}
+                    sizes="(max-width: 599px) calc((100vw - 52px) / 2), (min-width: 1440px) 318px, calc((100vw - 128px) / 4)"
+                    quality={90}
                     format="webp"
                     loading="lazy"
                     class="leisure-poster"

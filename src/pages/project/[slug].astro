@@ -58,8 +58,9 @@ const { project } = Astro.props;
             <Image
               src={shot.src}
               alt={shot.alt}
-              width={720}
-              height={405}
+              widths={[720, 1080, 1440]}
+              sizes="(max-width: 599px) calc(100vw - 36px), (min-width: 1440px) 656px, calc((100vw - 120px) / 2)"
+              quality={90}
               format="webp"
               loading={idx === 0 ? 'eager' : 'lazy'}
             />
